@@ -238,6 +238,42 @@
     <string name="category_changed">Category updated</string>
     <string name="favorite_added">Added to favorites</string>
     <string name="favorite_removed">Removed from favorites</string>
+
+    <!-- Task Groups / routing -->
+    <string name="task_groups">Task groups</string>
+    <string name="task_groups_empty">No groups yet</string>
+    <string name="task_groups_empty_message">Create a group, then route tasks into it to keep them separate from your daily goals.</string>
+    <string name="group_name">Group name</string>
+    <string name="group_name_hint">e.g. Q3 Launch</string>
+    <string name="group_colour">Colour</string>
+    <string name="group_tasks">Tasks</string>
+    <plurals name="group_tasks_total">
+        <item quantity="one">%1$d task</item>
+        <item quantity="other">%1$d tasks</item>
+    </plurals>
+    <string name="group_tasks_open">%1$d open · %2$d total</string>
+    <string name="group_empty_title">No routed tasks</string>
+    <string name="group_empty_message">Route tasks here to keep them separate from your main goals.</string>
+    <string name="group_saved">Group saved</string>
+    <string name="group_deleted">Group deleted</string>
+    <string name="group_deleted_with_tasks">Group and its tasks deleted</string>
+    <string name="group_name_required">Please enter a group name</string>
+    <string name="error_group_not_found">Group not found</string>
+    <string name="route_to_group">Route to group</string>
+    <string name="unroute_from_group">Unroute from group</string>
+    <string name="route_to_group_title">Route to group</string>
+    <string name="route_to_group_message">Choose a group for “%1$s”.</string>
+    <string name="create_group">Create group</string>
+    <string name="edit_group">Edit group</string>
+    <string name="delete_group">Delete group</string>
+    <string name="delete_group_title">Delete group?</string>
+    <string name="delete_group_return_tasks">Delete group and return its tasks to normal tasks</string>
+    <string name="delete_group_delete_tasks">Delete group and its tasks</string>
+    <string name="delete_group_warning">This will permanently delete %1$d routed task(s). This cannot be undone without a backup.</string>
+    <string name="keep_tasks">Return tasks to normal</string>
+    <string name="delete_tasks">Delete tasks too</string>
+    <string name="group_field">Group</string>
+    <string name="group_none">None (normal task)</string>
     <string name="saving">Saving…</string>
 
     <string name="monthly_progress">Monthly Progress</string>
@@ -466,6 +502,7 @@
     <string name="cd_next_month">Next month</string>
     <string name="cd_favorite">Favorite</string>
     <string name="cd_unfavorite">Remove favorite</string>
+    <string name="cd_unroute">Unroute from group</string>
     <string name="cd_task_status">Task status: %1$s</string>
     <string name="cd_task_status_generic">Change task status</string>
     <string name="best_day_detail">%1$s · %2$s</string>

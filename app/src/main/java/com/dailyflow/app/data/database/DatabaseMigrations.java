@@ -270,8 +270,32 @@ public final class DatabaseMigrations {
         }
     };
 
+    /**
+     * Adds task groups and the optional {@code group_id} relationship on tasks. Routed tasks
+     * keep their category, completion history and reminders, but are excluded from Today,
+     * Tasks, daily goals, completion progress and normal task counts; they live only inside
+     * their group. Existing tasks get group_id = null (unrouted), so nothing about old data
+     * changes.
+     */
+    public static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS task_groups ("
+                    + "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "name TEXT NOT NULL, "
+                    + "color TEXT NOT NULL DEFAULT '#2F6B4F', "
+                    + "icon TEXT NOT NULL DEFAULT 'group', "
+                    + "position INTEGER NOT NULL DEFAULT 0, "
+                    + "created_at TEXT NOT NULL)");
+
+            database.execSQL("ALTER TABLE tasks ADD COLUMN group_id INTEGER");
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_tasks_group_id "
+                    + "ON tasks(group_id)");
+        }
+    };
+
     public static final Migration[] ALL =
-            new Migration[]{MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5};
+            new Migration[]{MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6};
 
     private DatabaseMigrations() {
     }

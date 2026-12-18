@@ -21,6 +21,13 @@
     <dimen name="df_radius_large">24dp</dimen>
     <dimen name="df_radius_pill">22dp</dimen>
 
+    <!-- Taskfern rounded shapes: 6 / 10 / 16 / 22 / 30 dp. -->
+    <dimen name="df_shape_xs">6dp</dimen>
+    <dimen name="df_shape_sm">10dp</dimen>
+    <dimen name="df_shape_md">16dp</dimen>
+    <dimen name="df_shape_lg">22dp</dimen>
+    <dimen name="df_shape_xl">30dp</dimen>
+
     <dimen name="df_screen_padding">20dp</dimen>
     <dimen name="df_bottom_nav_height">68dp</dimen>
     <dimen name="df_touch_target">44dp</dimen>

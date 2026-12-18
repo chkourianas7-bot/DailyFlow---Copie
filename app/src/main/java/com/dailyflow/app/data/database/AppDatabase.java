@@ -21,6 +21,7 @@ import com.dailyflow.app.data.dao.TaskNoteDao;
 import com.dailyflow.app.data.dao.TaskOverdueReviewDao;
 import com.dailyflow.app.data.dao.TaskPostponementDao;
 import com.dailyflow.app.data.dao.TaskReminderDao;
+import com.dailyflow.app.data.dao.TaskGroupDao;
 import com.dailyflow.app.data.dao.TaskTimeSessionDao;
 import com.dailyflow.app.data.entity.CategoryEntity;
 import com.dailyflow.app.data.entity.DailyNoteEntity;
@@ -33,6 +34,7 @@ import com.dailyflow.app.data.entity.SubtaskEntity;
 import com.dailyflow.app.data.entity.TaskActivityEventEntity;
 import com.dailyflow.app.data.entity.TaskCompletionEntity;
 import com.dailyflow.app.data.entity.TaskEntity;
+import com.dailyflow.app.data.entity.TaskGroupEntity;
 import com.dailyflow.app.data.entity.TaskNoteEntity;
 import com.dailyflow.app.data.entity.TaskOverdueReviewEntity;
 import com.dailyflow.app.data.entity.TaskPostponementEntity;
@@ -56,9 +58,10 @@ import com.dailyflow.app.data.entity.TaskTimeSessionEntity;
                 TaskPostponementEntity.class,
                 TaskReminderEntity.class,
                 TaskOverdueReviewEntity.class,
-                DailyReviewEntity.class
+                DailyReviewEntity.class,
+                TaskGroupEntity.class
         },
-        version = 5,
+        version = 6,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -70,6 +73,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract CategoryDao categoryDao();
 
     public abstract TaskDao taskDao();
+
+    public abstract TaskGroupDao taskGroupDao();
 
     public abstract TaskCompletionDao completionDao();
 

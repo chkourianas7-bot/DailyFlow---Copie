@@ -9,6 +9,7 @@ import com.dailyflow.app.data.entity.ReadingSessionEntity;
 import com.dailyflow.app.data.entity.SubtaskEntity;
 import com.dailyflow.app.data.entity.TaskCompletionEntity;
 import com.dailyflow.app.data.entity.TaskEntity;
+import com.dailyflow.app.data.entity.TaskGroupEntity;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -22,6 +23,7 @@ public class BackupData {
     public String exportedAt = "";
     public final Map<String, String> settings = new LinkedHashMap<>();
     public final List<CategoryEntity> categories = new ArrayList<>();
+    public final List<TaskGroupEntity> taskGroups = new ArrayList<>();
     public final List<TaskEntity> tasks = new ArrayList<>();
     public final List<TaskCompletionEntity> completions = new ArrayList<>();
     public final List<DailyNoteEntity> notes = new ArrayList<>();

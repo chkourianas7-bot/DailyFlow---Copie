@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Palette from the DailyFlow web design (index.html). -->
-    <color name="df_primary">#258B55</color>
-    <color name="df_primary_dark">#176B40</color>
-    <color name="df_primary_container">#E3F2EA</color>
-    <color name="df_on_primary_container">#1B7043</color>
-    <color name="df_background">#F8F9F8</color>
-    <color name="df_surface">#FFFFFF</color>
-    <color name="df_surface_alt">#F1F4F2</color>
-    <color name="df_border">#DDE2DF</color>
-    <color name="df_text_primary">#202522</color>
-    <color name="df_text_secondary">#5B6560</color>
+    <!-- Taskfern light palette (exact tokens from the repo). -->
+    <color name="df_primary">#2F6B4F</color>
+    <color name="df_primary_dark">#1E4D3B</color>
+    <color name="df_primary_container">#D9E8DD</color>
+    <color name="df_on_primary_container">#122F24</color>
+    <color name="df_background">#F7F8F3</color>
+    <color name="df_surface">#F7F8F3</color>
+    <color name="df_surface_alt">#EDEEE8</color>
+    <color name="df_border">#C1C9C2</color>
+    <color name="df_text_primary">#191C1A</color>
+    <color name="df_text_secondary">#414943</color>
     <color name="df_purple">#8660BA</color>
     <color name="df_purple_container">#F0EAF8</color>
     <color name="df_blue">#6499D4</color>
@@ -18,39 +18,56 @@
     <color name="df_yellow">#E8BD57</color>
     <color name="df_yellow_container">#FBF3DC</color>
     <color name="df_green_soft">#E3F2EA</color>
-    <color name="df_dark_background">#151A18</color>
-    <color name="df_dark_surface">#202824</color>
-    <color name="df_error">#B3382E</color>
-    <color name="df_danger">#B3382E</color>
-    <color name="df_btn">#1F7A49</color>
-    <color name="df_btn_pressed">#176B40</color>
-    <color name="df_pcbtn">#DCEFE4</color>
-    <color name="df_neutral">#C9D0CC</color>
+    <color name="df_dark_background">#101512</color>
+    <color name="df_dark_surface">#101512</color>
+    <color name="df_error">#B3261E</color>
+    <color name="df_danger">#B3261E</color>
+    <color name="df_btn">#2F6B4F</color>
+    <color name="df_btn_pressed">#1E4D3B</color>
+    <color name="df_pcbtn">#D9E8DD</color>
+    <color name="df_neutral">#C1C9C2</color>
     <color name="df_progress_card">#FFFFFF</color>
-    <color name="df_progress_card_dark">#176B40</color>
-    <color name="df_on_progress">#202522</color>
-    <color name="df_nav_unselected">#5B6560</color>
-    <color name="df_status_done">#258B55</color>
-    <color name="df_status_progress">#E8BD57</color>
-    <color name="df_status_todo">#8660BA</color>
-    <color name="df_calendar_neutral">#C9D0CC</color>
-    <color name="df_calendar_neutral_text">#5B6560</color>
+    <color name="df_progress_card_dark">#1E4D3B</color>
+    <color name="df_on_progress">#191C1A</color>
+    <color name="df_nav_unselected">#414943</color>
+    <color name="df_status_done">#2F6B4F</color>
+    <color name="df_status_progress">#B7771A</color>
+    <color name="df_status_todo">#2F72A0</color>
+    <color name="df_calendar_neutral">#C1C9C2</color>
+    <color name="df_calendar_neutral_text">#414943</color>
     <color name="df_overlay">#66000000</color>
-    <color name="df_ripple">#1A258B55</color>
+    <color name="df_ripple">#1A2F6B4F</color>
     <color name="df_white">#FFFFFF</color>
     <color name="df_black">#000000</color>
     <color name="df_transparent">#00000000</color>
     <color name="df_white_24">#3DFFFFFF</color>
     <color name="df_white_70">#B3FFFFFF</color>
 
+    <!-- Taskfern semantic / meaning-carrying colours (light). -->
+    <color name="df_priority_high">#C0392B</color>
+    <color name="df_priority_medium">#B7771A</color>
+    <color name="df_priority_low">#2F72A0</color>
+    <color name="df_overdue">#B3261E</color>
+    <color name="df_success">#2F6B4F</color>
+
     <color name="df_category_purple">#8660BA</color>
     <color name="df_category_blue">#6499D4</color>
-    <color name="df_category_green">#258B55</color>
+    <color name="df_category_green">#2F6B4F</color>
     <color name="df_category_yellow">#E8BD57</color>
     <color name="df_category_coral">#D9694B</color>
     <color name="df_category_teal">#3FA7A0</color>
     <color name="df_category_pink">#C75B8E</color>
     <color name="df_category_slate">#6B7C74</color>
 
-    <color name="ic_launcher_background">#258B55</color>
+    <!-- Taskfern list colour palette (light), indexed by group/category colour slot. -->
+    <color name="df_list_0">#2F6B4F</color>
+    <color name="df_list_1">#256A7C</color>
+    <color name="df_list_2">#5A5891</color>
+    <color name="df_list_3">#9A5A3A</color>
+    <color name="df_list_4">#B0475E</color>
+    <color name="df_list_5">#8A6D1F</color>
+    <color name="df_list_6">#4E6A2C</color>
+    <color name="df_list_7">#4A5C6A</color>
+
+    <color name="ic_launcher_background">#2F6B4F</color>
 </resources>

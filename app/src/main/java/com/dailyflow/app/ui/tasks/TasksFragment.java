@@ -235,6 +235,10 @@ public class TasksFragment extends Fragment implements TaskGroupAdapter.Listener
                 ((MainActivity) requireActivity()).openCategories();
                 return true;
             }
+            if (item.getItemId() == R.id.action_task_groups) {
+                ((MainActivity) requireActivity()).showGroupsTab();
+                return true;
+            }
             return false;
         });
         popup.show();

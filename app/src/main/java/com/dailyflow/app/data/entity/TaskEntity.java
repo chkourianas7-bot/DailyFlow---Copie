@@ -1,6 +1,7 @@
 package com.dailyflow.app.data.entity;
 
 import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.Ignore;
@@ -23,7 +24,8 @@ import androidx.room.PrimaryKey;
                 @Index("categoryId"),
                 @Index("isArchived"),
                 @Index("status"),
-                @Index("readingBookId")
+                @Index("readingBookId"),
+                @Index("groupId")
         }
 )
 public class TaskEntity {
@@ -116,6 +118,14 @@ public class TaskEntity {
 
     /** Optional reading-tracker link; 0 means the task is not tied to a book. */
     public long readingBookId;
+
+    /**
+     * Id of the task group this task is routed into, or null when the task is part of the
+     * normal task/daily-goal system. Routed tasks are excluded from Today, Tasks, daily
+     * goals, completion progress and normal task counts; they live only inside their group.
+     */
+    @ColumnInfo(name = "group_id")
+    public Long groupId;
 
     public boolean isFavorite;
 

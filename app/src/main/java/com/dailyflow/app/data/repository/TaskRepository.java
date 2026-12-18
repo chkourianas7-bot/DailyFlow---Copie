@@ -12,12 +12,14 @@ import com.dailyflow.app.data.dao.DailyNoteDao;
 import com.dailyflow.app.data.dao.TaskActivityEventDao;
 import com.dailyflow.app.data.dao.TaskCompletionDao;
 import com.dailyflow.app.data.dao.TaskDao;
+import com.dailyflow.app.data.dao.TaskGroupDao;
 import com.dailyflow.app.data.database.AppDatabase;
 import com.dailyflow.app.data.entity.CategoryEntity;
 import com.dailyflow.app.data.entity.SubtaskEntity;
 import com.dailyflow.app.data.entity.TaskActivityEventEntity;
 import com.dailyflow.app.data.entity.TaskCompletionEntity;
 import com.dailyflow.app.data.entity.TaskEntity;
+import com.dailyflow.app.data.entity.TaskGroupEntity;
 import com.dailyflow.app.data.model.DataOverview;
 import com.dailyflow.app.data.model.LifecycleResult;
 import com.dailyflow.app.reminders.ReminderScheduler;
@@ -41,6 +43,7 @@ public class TaskRepository {
     private final Context appContext;
     private final AppDatabase database;
     private final TaskDao taskDao;
+    private final TaskGroupDao taskGroupDao;
     private final TaskCompletionDao completionDao;
     private final TaskActivityEventDao eventDao;
     private final CategoryDao categoryDao;
@@ -52,6 +55,7 @@ public class TaskRepository {
         appContext = context.getApplicationContext();
         database = AppDatabase.getInstance(appContext);
         taskDao = database.taskDao();
+        taskGroupDao = database.taskGroupDao();
         completionDao = database.completionDao();
         eventDao = database.taskActivityEventDao();
         categoryDao = database.categoryDao();
@@ -459,6 +463,98 @@ public class TaskRepository {
         });
     }
 
+    /* ---------------------------------------------------------------- Task groups */
+
+    public LiveData<List<TaskGroupEntity>> observeTaskGroups() {
+        return taskGroupDao.observeAll();
+    }
+
+    public List<TaskGroupEntity> getTaskGroupsSync() {
+        return taskGroupDao.getAllSync();
+    }
+
+    public TaskGroupEntity getTaskGroupSync(long groupId) {
+        return taskGroupDao.getByIdSync(groupId);
+    }
+
+    public List<TaskEntity> getTasksForGroupSync(long groupId) {
+        return taskDao.getRoutedTasksForGroupSync(groupId);
+    }
+
+    public LiveData<List<TaskEntity>> observeTasksForGroup(long groupId) {
+        return taskDao.observeRoutedTasksForGroup(groupId);
+    }
+
+    public int countTasksInGroup(long groupId) {
+        return taskGroupDao.countTasksInGroup(groupId);
+    }
+
+    public void saveTaskGroup(TaskGroupEntity group, Callback<TaskGroupEntity> callback) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            String name = group.name == null ? "" : group.name.trim();
+            if (name.isEmpty()) {
+                postError(callback, appContext.getString(R.string.group_name_required));
+                return;
+            }
+            if (group.createdAt == null || group.createdAt.isEmpty()) {
+                group.createdAt = DateUtils.nowIsoDateTime();
+            }
+            long id;
+            if (group.id == 0) {
+                id = taskGroupDao.insert(group);
+                group.id = id;
+            } else {
+                taskGroupDao.update(group);
+                id = group.id;
+            }
+            mainThread.post(() -> callback.onSuccess(group));
+        });
+    }
+
+    public void deleteTaskGroup(long groupId, boolean deleteTasks, Callback<Void> callback) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            TaskGroupEntity group = taskGroupDao.getByIdSync(groupId);
+            if (group == null) {
+                postError(callback, appContext.getString(R.string.error_group_not_found));
+                return;
+            }
+            database.runInTransaction(() -> {
+                if (deleteTasks) {
+                    List<TaskEntity> routed = taskDao.getRoutedTasksForGroupSync(groupId);
+                    for (TaskEntity task : routed) {
+                        taskDao.deleteById(task.id);
+                        ReminderScheduler.cancel(appContext, task.id);
+                    }
+                } else {
+                    taskDao.setGroupForGroup(groupId);
+                }
+                taskGroupDao.delete(group);
+            });
+            TodayWidgetProvider.refresh(appContext);
+            mainThread.post(() -> callback.onSuccess(null));
+        });
+    }
+
+    /** Routes a task into a group. Passing {@code groupId = null} unroutes the task. */
+    public void routeTask(long taskId, Long groupId, Callback<Void> callback) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            TaskEntity task = taskDao.getByIdSync(taskId);
+            if (task == null) {
+                postError(callback, appContext.getString(R.string.error_task_not_found));
+                return;
+            }
+            if (groupId != null && taskGroupDao.getByIdSync(groupId) == null) {
+                postError(callback, appContext.getString(R.string.error_group_not_found));
+                return;
+            }
+            taskDao.setGroup(taskId, groupId);
+            syncAfterChange(task);
+            mainThread.post(() -> callback.onSuccess(null));
+        });
+    }
+
+    /* ---------------------------------------------------------------- */
+
     public void getDataOverview(Callback<DataOverview> callback) {
         AppExecutors.getInstance().diskIO().execute(() -> {
             DataOverview overview = new DataOverview(
@@ -491,6 +587,7 @@ public class TaskRepository {
                 completionDao.deleteAll();
                 database.subtaskDao().deleteAll();
                 taskDao.deleteAll();
+                taskGroupDao.deleteAll();
                 categoryDao.deleteAll();
                 noteDao.deleteAll();
                 database.readingSessionDao().deleteAll();

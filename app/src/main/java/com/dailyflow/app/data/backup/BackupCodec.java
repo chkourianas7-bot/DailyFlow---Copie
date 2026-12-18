@@ -9,6 +9,7 @@ import com.dailyflow.app.data.entity.ReadingSessionEntity;
 import com.dailyflow.app.data.entity.SubtaskEntity;
 import com.dailyflow.app.data.entity.TaskCompletionEntity;
 import com.dailyflow.app.data.entity.TaskEntity;
+import com.dailyflow.app.data.entity.TaskGroupEntity;
 import com.dailyflow.app.utils.DateUtils;
 import com.dailyflow.app.utils.ScheduleEngine;
 
@@ -61,6 +62,19 @@ public final class BackupCodec {
             }
             root.put("categories", categories);
 
+            JSONArray taskGroups = new JSONArray();
+            for (TaskGroupEntity group : data.taskGroups) {
+                JSONObject item = new JSONObject();
+                item.put("id", group.id);
+                item.put("name", group.name);
+                item.put("color", group.color);
+                item.put("icon", group.icon);
+                item.put("position", group.position);
+                item.put("createdAt", group.createdAt);
+                taskGroups.put(item);
+            }
+            root.put("taskGroups", taskGroups);
+
             JSONArray tasks = new JSONArray();
             for (TaskEntity task : data.tasks) {
                 JSONObject item = new JSONObject();
@@ -81,6 +95,7 @@ public final class BackupCodec {
                 item.put("priority", task.priority);
                 item.put("pausedUntil", task.pausedUntil == null ? "" : task.pausedUntil);
                 item.put("readingBookId", task.readingBookId);
+                item.put("groupId", task.groupId == null ? 0 : task.groupId);
                 item.put("isFavorite", task.isFavorite);
                 item.put("isArchived", task.isArchived);
                 item.put("createdAt", task.createdAt);
@@ -262,6 +277,34 @@ public final class BackupCodec {
             throw new BackupException("The backup contains no categories.");
         }
 
+        Set<Long> groupIds = new HashSet<>();
+        JSONArray taskGroups = root.optJSONArray("taskGroups");
+        if (taskGroups != null) {
+            for (int i = 0; i < taskGroups.length(); i++) {
+                JSONObject item = objectAt(taskGroups, i);
+                TaskGroupEntity group = new TaskGroupEntity();
+                group.id = item.optLong("id", 0);
+                group.name = item.optString("name", "").trim();
+                group.color = item.optString("color", "#2F6B4F");
+                group.icon = item.optString("icon", "group");
+                group.position = item.optInt("position", 0);
+                group.createdAt = item.optString("createdAt", DateUtils.nowIsoDateTime());
+                if (group.id <= 0) {
+                    throw new BackupException("A group has an invalid id.");
+                }
+                if (!groupIds.add(group.id)) {
+                    throw new BackupException("The backup contains duplicate groups.");
+                }
+                if (group.name.isEmpty()) {
+                    throw new BackupException("A group has no name.");
+                }
+                if (!group.color.matches("#[0-9a-fA-F]{6}")) {
+                    throw new BackupException("A group has an invalid color: " + group.color);
+                }
+                data.taskGroups.add(group);
+            }
+        }
+
         Set<Long> readingBookIds = new HashSet<>();
         JSONArray readingBooks = root.optJSONArray("readingBooks");
         if (readingBooks != null) {
@@ -300,7 +343,8 @@ public final class BackupCodec {
 
         Set<Long> taskIds = new HashSet<>();
         for (int i = 0; i < tasks.length(); i++) {
-            TaskEntity task = readTask(objectAt(tasks, i), categoryIds, readingBookIds);
+            TaskEntity task = readTask(objectAt(tasks, i), categoryIds,
+                    readingBookIds, groupIds);
             if (!taskIds.add(task.id)) {
                 throw new BackupException("The backup contains duplicate tasks.");
             }
@@ -470,12 +514,14 @@ public final class BackupCodec {
     }
 
     private static TaskEntity readTask(JSONObject item, Set<Long> categoryIds,
-                                       Set<Long> readingBookIds)
+                                       Set<Long> readingBookIds, Set<Long> groupIds)
             throws BackupException {
         TaskEntity task = new TaskEntity();
         task.id = item.optLong("id", 0);
         task.categoryId = item.optLong("categoryId", 0);
         task.title = item.optString("title", "").trim();
+        long groupId = item.optLong("groupId", 0);
+        task.groupId = groupId > 0 ? groupId : null;
         task.readingBookId = item.optLong("readingBookId", 0);
         task.description = item.optString("description", "");
         task.taskType = item.optString("taskType", TaskEntity.TYPE_ONE_TIME);
@@ -500,6 +546,9 @@ public final class BackupCodec {
         }
         if (!categoryIds.contains(task.categoryId)) {
             throw new BackupException("A task refers to a missing category.");
+        }
+        if (task.groupId != null && !groupIds.contains(task.groupId)) {
+            throw new BackupException("A task refers to a missing group.");
         }
         if (task.title.isEmpty()) {
             throw new BackupException("A task has no title.");

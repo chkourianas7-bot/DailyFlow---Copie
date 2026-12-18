@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/df_background"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/df_screen_padding"
+        android:paddingTop="18dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="2dp">
+
+        <ImageButton
+            android:id="@+id/btn_group_back"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_back"
+            android:padding="10dp"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/df_text_primary" />
+
+        <TextView
+            android:id="@+id/group_detail_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:textAppearance="@style/TextAppearance.DailyFlow.Headline" />
+
+        <ImageButton
+            android:id="@+id/btn_group_edit"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/edit_group"
+            android:padding="10dp"
+            android:src="@drawable/ic_edit"
+            app:tint="@color/df_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/group_detail_subtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/df_screen_padding"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="@dimen/df_screen_padding"
+        android:textAppearance="@style/TextAppearance.DailyFlow.Subtitle" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/group_tasks_recycler"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingStart="@dimen/df_screen_padding"
+        android:paddingTop="4dp"
+        android:paddingEnd="@dimen/df_screen_padding"
+        android:paddingBottom="104dp" />
+
+    <LinearLayout
+        android:id="@+id/group_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="40dp"
+        android:paddingEnd="40dp"
+        android:paddingBottom="72dp"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/bg_icon_primary_soft">
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_tasks"
+                app:tint="@color/df_primary" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/group_empty_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/group_empty_title"
+            android:textAppearance="@style/TextAppearance.DailyFlow.Title"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/group_empty_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/group_empty_message"
+            android:textAppearance="@style/TextAppearance.DailyFlow.Subtitle" />
+    </LinearLayout>
+</LinearLayout>

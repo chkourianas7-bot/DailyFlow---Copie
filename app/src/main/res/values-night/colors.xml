@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Palette from the DailyFlow web design (index.html), dark scheme. -->
-    <color name="df_primary">#2E9C63</color>
-    <color name="df_primary_dark">#23814F</color>
-    <color name="df_primary_container">#1F3A2D</color>
-    <color name="df_on_primary_container">#6FD39B</color>
-    <color name="df_background">#151A18</color>
-    <color name="df_surface">#202824</color>
-    <color name="df_surface_alt">#27312C</color>
-    <color name="df_border">#33403A</color>
-    <color name="df_text_primary">#EEF2EF</color>
-    <color name="df_text_secondary">#AEB9B3</color>
+    <!-- Taskfern dark palette (exact tokens from the repo, amoled-friendly). -->
+    <color name="df_primary">#6FB58E</color>
+    <color name="df_primary_dark">#1E4D3B</color>
+    <color name="df_primary_container">#2E4A3B</color>
+    <color name="df_on_primary_container">#E1E3DF</color>
+    <color name="df_background">#101512</color>
+    <color name="df_surface">#101512</color>
+    <color name="df_surface_alt">#1A201C</color>
+    <color name="df_border">#414943</color>
+    <color name="df_text_primary">#E1E3DF</color>
+    <color name="df_text_secondary">#C1C9C2</color>
     <color name="df_purple">#AA8BDA</color>
     <color name="df_purple_container">#2E2740</color>
     <color name="df_blue">#7FAEE3</color>
@@ -18,21 +18,21 @@
     <color name="df_yellow">#E8BD57</color>
     <color name="df_yellow_container">#3A3220</color>
     <color name="df_green_soft">#1F3A2D</color>
-    <color name="df_dark_background">#151A18</color>
-    <color name="df_dark_surface">#202824</color>
-    <color name="df_error">#F08B82</color>
-    <color name="df_danger">#F08B82</color>
-    <color name="df_btn">#23814F</color>
-    <color name="df_btn_pressed">#1D6B41</color>
-    <color name="df_pcbtn">#27483A</color>
-    <color name="df_neutral">#4A5550</color>
-    <color name="df_progress_card">#202824</color>
+    <color name="df_dark_background">#101512</color>
+    <color name="df_dark_surface">#101512</color>
+    <color name="df_error">#FFB4A9</color>
+    <color name="df_danger">#FFB4A9</color>
+    <color name="df_btn">#6FB58E</color>
+    <color name="df_btn_pressed">#23814F</color>
+    <color name="df_pcbtn">#2E4A3B</color>
+    <color name="df_neutral">#414943</color>
+    <color name="df_progress_card">#101512</color>
     <color name="df_progress_card_dark">#172B21</color>
-    <color name="df_on_progress">#EEF2EF</color>
-    <color name="df_nav_unselected">#AEB9B3</color>
-    <color name="df_status_done">#2E9C63</color>
-    <color name="df_status_progress">#E8BD57</color>
-    <color name="df_status_todo">#AA8BDA</color>
+    <color name="df_on_progress">#E1E3DF</color>
+    <color name="df_nav_unselected">#C1C9C2</color>
+    <color name="df_status_done">#8FD3AE</color>
+    <color name="df_status_progress">#F2C063</color>
+    <color name="df_status_todo">#98CBEF</color>
     <color name="df_calendar_neutral">#4A5550</color>
     <color name="df_calendar_neutral_text">#AEB9B3</color>
     <color name="df_overlay">#99000000</color>
@@ -43,14 +43,31 @@
     <color name="df_white_24">#3DFFFFFF</color>
     <color name="df_white_70">#B3FFFFFF</color>
 
+    <!-- Taskfern semantic / meaning-carrying colours (dark). -->
+    <color name="df_priority_high">#FFB4A9</color>
+    <color name="df_priority_medium">#F2C063</color>
+    <color name="df_priority_low">#98CBEF</color>
+    <color name="df_overdue">#FFB4AB</color>
+    <color name="df_success">#8FD3AE</color>
+
     <color name="df_category_purple">#AA8BDA</color>
     <color name="df_category_blue">#7FAEE3</color>
-    <color name="df_category_green">#2E9C63</color>
+    <color name="df_category_green">#6FB58E</color>
     <color name="df_category_yellow">#E8BD57</color>
     <color name="df_category_coral">#F09A83</color>
     <color name="df_category_teal">#63C7C1</color>
     <color name="df_category_pink">#DCA3C3</color>
     <color name="df_category_slate">#9AA9A1</color>
 
-    <color name="ic_launcher_background">#258B55</color>
+    <!-- Taskfern list colour palette (dark). -->
+    <color name="df_list_0">#8FD3AE</color>
+    <color name="df_list_1">#86CFE0</color>
+    <color name="df_list_2">#C1BFFA</color>
+    <color name="df_list_3">#F0B796</color>
+    <color name="df_list_4">#F4A9B8</color>
+    <color name="df_list_5">#E6C66E</color>
+    <color name="df_list_6">#B7D47E</color>
+    <color name="df_list_7">#B2C5D3</color>
+
+    <color name="ic_launcher_background">#2F6B4F</color>
 </resources>

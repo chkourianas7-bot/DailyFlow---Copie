@@ -11,4 +11,9 @@
         android:id="@+id/action_manage_categories"
         android:title="@string/manage_categories"
         app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_task_groups"
+        android:title="@string/task_groups"
+        app:showAsAction="never" />
 </menu>

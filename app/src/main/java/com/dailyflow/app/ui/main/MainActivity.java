@@ -26,6 +26,8 @@ import com.dailyflow.app.ui.notes.NotesActivity;
 import com.dailyflow.app.ui.profile.ProfileFragment;
 import com.dailyflow.app.ui.progress.ProgressFragment;
 import com.dailyflow.app.ui.tasks.TaskEditorActivity;
+import com.dailyflow.app.ui.tasks.TaskGroupDetailFragment;
+import com.dailyflow.app.ui.tasks.TaskGroupsFragment;
 import com.dailyflow.app.ui.tasks.TasksFragment;
 import com.dailyflow.app.utils.ThemeManager;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -36,6 +38,7 @@ public class MainActivity extends AppCompatActivity {
 
     public static final String TAG_HOME = "tab_home";
     public static final String TAG_TASKS = "tab_tasks";
+    public static final String TAG_GROUPS = "tab_groups";
     public static final String TAG_PROGRESS = "tab_progress";
     public static final String TAG_PROFILE = "tab_profile";
 
@@ -96,6 +99,7 @@ public class MainActivity extends AppCompatActivity {
     private void setupNavigation() {
         findViewById(R.id.nav_home).setOnClickListener(view -> showTab(TAG_HOME, false));
         findViewById(R.id.nav_tasks).setOnClickListener(view -> showTab(TAG_TASKS, false));
+        findViewById(R.id.nav_groups).setOnClickListener(view -> showTab(TAG_GROUPS, false));
         findViewById(R.id.nav_progress).setOnClickListener(view -> showTab(TAG_PROGRESS, false));
         findViewById(R.id.nav_profile).setOnClickListener(view -> showTab(TAG_PROFILE, false));
         findViewById(R.id.nav_add).setOnClickListener(view -> openTaskEditor(0L));
@@ -133,6 +137,8 @@ public class MainActivity extends AppCompatActivity {
         switch (tag) {
             case TAG_TASKS:
                 return new TasksFragment();
+            case TAG_GROUPS:
+                return new TaskGroupsFragment();
             case TAG_PROGRESS:
                 return new ProgressFragment();
             case TAG_PROFILE:
@@ -144,8 +150,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateNavSelection() {
-        int[] ids = {R.id.nav_home, R.id.nav_tasks, R.id.nav_progress, R.id.nav_profile};
-        String[] tags = {TAG_HOME, TAG_TASKS, TAG_PROGRESS, TAG_PROFILE};
+        int[] ids = {R.id.nav_home, R.id.nav_tasks, R.id.nav_groups,
+                R.id.nav_progress, R.id.nav_profile};
+        String[] tags = {TAG_HOME, TAG_TASKS, TAG_GROUPS, TAG_PROGRESS, TAG_PROFILE};
         for (int i = 0; i < ids.length; i++) {
             View item = findViewById(ids[i]);
             boolean selected = tags[i].equals(currentTag);
@@ -206,6 +213,35 @@ public class MainActivity extends AppCompatActivity {
 
     public void showTasksTab() {
         showTab(TAG_TASKS, false);
+    }
+
+    public void showGroupsTab() {
+        showTab(TAG_GROUPS, false);
+    }
+
+    public void navigateGroups() {
+        showTab(TAG_GROUPS, false);
+    }
+
+    public void openGroupDetail(long groupId) {
+        showTab(TAG_GROUPS, false);
+        TaskGroupsFragment groups = (TaskGroupsFragment)
+                getSupportFragmentManager().findFragmentByTag(TAG_GROUPS);
+        if (groups != null) {
+            // Group detail opening is handled by TaskGroupsFragment's listener via the
+            // fragment transaction below; keep this as a navigation entry point.
+        }
+        android.os.Bundle args = new android.os.Bundle();
+        args.putLong("group_id", groupId);
+        TaskGroupDetailFragment detail = new TaskGroupDetailFragment();
+        detail.setArguments(args);
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, detail, TAG_GROUPS + "_detail")
+                .addToBackStack(null)
+                .commitAllowingStateLoss();
+        currentTag = TAG_GROUPS;
+        updateNavSelection();
+        updateBottomBarVisibility(TAG_GROUPS);
     }
 
     public void requestNotificationPermissionIfNeeded() {

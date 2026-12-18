@@ -14,10 +14,11 @@ import java.util.List;
 @Dao
 public interface TaskDao {
 
-    @Query("SELECT * FROM tasks WHERE isArchived = 0 ORDER BY createdAt DESC")
+    /** Active (non-archived) tasks that are NOT routed into a task group. */
+    @Query("SELECT * FROM tasks WHERE isArchived = 0 AND groupId IS NULL ORDER BY createdAt DESC")
     LiveData<List<TaskEntity>> observeActive();
 
-    @Query("SELECT * FROM tasks WHERE isArchived = 0 ORDER BY createdAt DESC")
+    @Query("SELECT * FROM tasks WHERE isArchived = 0 AND groupId IS NULL ORDER BY createdAt DESC")
     List<TaskEntity> getActiveSync();
 
     @Query("SELECT * FROM tasks ORDER BY createdAt DESC")
@@ -29,7 +30,7 @@ public interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id LIMIT 1")
     LiveData<TaskEntity> observeById(long id);
 
-    @Query("SELECT * FROM tasks WHERE readingBookId = :bookId AND isArchived = 0")
+    @Query("SELECT * FROM tasks WHERE readingBookId = :bookId AND isArchived = 0 AND groupId IS NULL")
     List<TaskEntity> getByReadingBookSync(long bookId);
 
     @Insert
@@ -56,18 +57,32 @@ public interface TaskDao {
     @Query("UPDATE tasks SET isArchived = :archived WHERE id = :id")
     void setArchived(long id, boolean archived);
 
+    /** Routes a task into a group (groupId non-null) or unroutes it (groupId null). */
+    @Query("UPDATE tasks SET groupId = :groupId WHERE id = :taskId")
+    void setGroup(long taskId, Long groupId);
+
+    /** Unroutes every task currently assigned to a group (used when deleting a group). */
+    @Query("UPDATE tasks SET groupId = NULL WHERE groupId = :groupId")
+    void setGroupForGroup(long groupId);
+
     @Query("UPDATE tasks SET status = :status WHERE id = :id")
     void updateStatus(long id, String status);
 
     @Query("DELETE FROM tasks")
     void deleteAll();
 
-    @Query("SELECT COUNT(*) FROM tasks WHERE categoryId = :categoryId AND isArchived = 0")
+    @Query("SELECT COUNT(*) FROM tasks WHERE categoryId = :categoryId AND isArchived = 0 AND groupId IS NULL")
     int countByCategorySync(long categoryId);
 
-    @Query("SELECT COUNT(*) FROM tasks WHERE isArchived = 0")
+    @Query("SELECT COUNT(*) FROM tasks WHERE isArchived = 0 AND groupId IS NULL")
     int countActiveSync();
 
     @Query("SELECT COUNT(*) FROM tasks")
     int countAllSync();
+
+    @Query("SELECT * FROM tasks WHERE groupId = :groupId AND isArchived = 0 ORDER BY createdAt DESC")
+    List<TaskEntity> getRoutedTasksForGroupSync(long groupId);
+
+    @Query("SELECT * FROM tasks WHERE groupId = :groupId AND isArchived = 0 ORDER BY createdAt DESC")
+    LiveData<List<TaskEntity>> observeRoutedTasksForGroup(long groupId);
 }

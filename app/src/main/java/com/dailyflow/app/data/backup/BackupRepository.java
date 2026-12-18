@@ -13,6 +13,7 @@ import com.dailyflow.app.data.entity.ReadingSessionEntity;
 import com.dailyflow.app.data.entity.SubtaskEntity;
 import com.dailyflow.app.data.entity.TaskCompletionEntity;
 import com.dailyflow.app.data.entity.TaskEntity;
+import com.dailyflow.app.data.entity.TaskGroupEntity;
 import com.dailyflow.app.data.repository.Callback;
 import com.dailyflow.app.utils.DateUtils;
 import com.dailyflow.app.utils.ThemeManager;
@@ -119,6 +120,7 @@ public final class BackupRepository {
             database.completionDao().deleteAll();
             database.subtaskDao().deleteAll();
             database.taskDao().deleteAll();
+            database.taskGroupDao().deleteAll();
             database.categoryDao().deleteAll();
             database.noteDao().deleteAll();
             database.readingSessionDao().deleteAll();
@@ -128,6 +130,9 @@ public final class BackupRepository {
 
             for (CategoryEntity category : data.categories) {
                 database.categoryDao().insert(category);
+            }
+            for (TaskGroupEntity group : data.taskGroups) {
+                database.taskGroupDao().insert(group);
             }
             for (TaskEntity task : data.tasks) {
                 database.taskDao().insert(task);
@@ -162,6 +167,7 @@ public final class BackupRepository {
         data.exportedAt = DateUtils.nowIsoDateTime();
         data.settings.putAll(ThemeManager.exportSettings(appContext));
         data.categories.addAll(database.categoryDao().getAllSync());
+        data.taskGroups.addAll(database.taskGroupDao().getAllSync());
         data.tasks.addAll(database.taskDao().getAllSync());
         data.completions.addAll(database.completionDao().getAllSync());
         data.notes.addAll(database.noteDao().getAllSync());

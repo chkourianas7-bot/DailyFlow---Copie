@@ -30,6 +30,7 @@ import com.dailyflow.app.data.entity.SubtaskEntity;
 import com.dailyflow.app.data.entity.TaskActivityEventEntity;
 import com.dailyflow.app.data.entity.TaskCompletionEntity;
 import com.dailyflow.app.data.entity.TaskEntity;
+import com.dailyflow.app.data.entity.TaskGroupEntity;
 import com.dailyflow.app.data.entity.TaskTimeSessionEntity;
 import com.dailyflow.app.data.model.LifecycleResult;
 import com.dailyflow.app.data.repository.Callback;
@@ -116,6 +117,7 @@ public class TaskEditorActivity extends AppCompatActivity {
     private MaterialAutoCompleteTextView categoryInput;
     private MaterialAutoCompleteTextView bookLinkInput;
     private MaterialAutoCompleteTextView repeatInput;
+    private MaterialAutoCompleteTextView groupInput;
     private MaterialButtonToggleGroup typeGroup;
     private MaterialButton startDateButton;
     private MaterialButton dueDateButton;
@@ -134,8 +136,10 @@ public class TaskEditorActivity extends AppCompatActivity {
 
     private final List<CategoryEntity> categories = new ArrayList<>();
     private final List<ReadingBookEntity> readingBooks = new ArrayList<>();
+    private final List<TaskGroupEntity> groups = new ArrayList<>();
     private long selectedCategoryId;
     private long selectedReadingBookId;
+    private Long selectedGroupId;
     private boolean readingBooksLoaded;
     private long editingTaskId;
     private TaskEntity loadedTask;
@@ -183,6 +187,7 @@ public class TaskEditorActivity extends AppCompatActivity {
 
         bindViews();
         setupCategoryDropdown();
+        setupGroupDropdown();
         setupBookDropdown();
         setupRepeatDropdown();
         setupTypeToggle();
@@ -269,6 +274,7 @@ public class TaskEditorActivity extends AppCompatActivity {
         statusPrimary = findViewById(R.id.btn_status_primary);
         statusComplete = findViewById(R.id.btn_status_complete);
         categoryInput = findViewById(R.id.category_input);
+        groupInput = findViewById(R.id.group_input);
         bookLinkInput = findViewById(R.id.book_link_input);
         repeatInput = findViewById(R.id.repeat_input);
         typeGroup = findViewById(R.id.type_group);
@@ -292,6 +298,49 @@ public class TaskEditorActivity extends AppCompatActivity {
                 selectedCategoryId = categories.get(position).id;
             }
         });
+    }
+
+    private void setupGroupDropdown() {
+        groupInput.setOnClickListener(view -> groupInput.showDropDown());
+        groupInput.setOnItemClickListener((parent, view, position, id) -> {
+            if (position <= 0 || position > groups.size()) {
+                selectedGroupId = null;
+            } else {
+                selectedGroupId = groups.get(position - 1).id;
+            }
+        });
+        bindGroups();
+    }
+
+    private void bindGroups() {
+        List<TaskGroupEntity> loaded = TaskRepository.getInstance(this).getTaskGroupsSync();
+        groups.clear();
+        groups.add(null); // index 0 means "none"
+        if (loaded != null) {
+            groups.addAll(loaded);
+        }
+        List<String> names = new ArrayList<>();
+        names.add(getString(R.string.group_none));
+        for (TaskGroupEntity group : groups) {
+            if (group == null) {
+                continue;
+            }
+            names.add(group.name);
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, names);
+        groupInput.setAdapter(adapter);
+
+        if (selectedGroupId == null) {
+            groupInput.setText(getString(R.string.group_none), false);
+        } else {
+            for (TaskGroupEntity group : groups) {
+                if (group != null && group.id == selectedGroupId) {
+                    groupInput.setText(group.name, false);
+                    break;
+                }
+            }
+        }
     }
 
     private void setupBookDropdown() {
@@ -995,6 +1044,7 @@ public class TaskEditorActivity extends AppCompatActivity {
         descriptionInput.setText(task.description);
         selectedCategoryId = task.categoryId;
         selectedReadingBookId = task.readingBookId;
+        selectedGroupId = task.groupId == null ? null : task.groupId;
         favoriteSwitch.setChecked(task.isFavorite);
         startDate = DateUtils.parseDateOr(task.startDate, LocalDate.now());
         dueDate = DateUtils.parseDate(task.dueDate);
@@ -1030,6 +1080,7 @@ public class TaskEditorActivity extends AppCompatActivity {
 
         bindCategories();
         bindReadingBooks();
+        bindGroups();
         updateDateButtons();
         updateReminderButton();
         updateRepeatVisibility();
@@ -1134,6 +1185,7 @@ public class TaskEditorActivity extends AppCompatActivity {
                 ? "" : descriptionInput.getText().toString().trim();
         task.categoryId = selectedCategoryId;
         task.readingBookId = selectedReadingBookId;
+        task.groupId = selectedGroupId;
         boolean recurring = typeGroup.getCheckedButtonId() == R.id.type_recurring;
         task.taskType = recurring ? TaskEntity.TYPE_RECURRING : TaskEntity.TYPE_ONE_TIME;
         task.repeatRule = recurring ? selectedRule() : ScheduleEngine.RULE_NONE;

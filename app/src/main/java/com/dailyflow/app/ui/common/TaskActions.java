@@ -42,6 +42,11 @@ public final class TaskActions {
 
         default void onShowTimeline(TaskWithCategory item) {
         }
+
+        /** Group routing actions offered on routed-task rows. */
+        public interface GroupListener {
+            void onUnroute(TaskEntity task);
+        }
     }
 
     private TaskActions() {
@@ -176,6 +181,21 @@ public final class TaskActions {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.archive_task_confirm,
                         (dialog, which) -> onConfirm.run())
+                .show();
+    }
+
+    /** Overflow menu for a routed task inside a group page: unroute back to normal tasks. */
+    public static void showGroupOptions(Activity activity, TaskEntity task,
+                                        GroupListener listener) {
+        if (activity == null || activity.isFinishing() || task == null || listener == null) {
+            return;
+        }
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.task_options)
+                .setItems(new String[]{
+                        activity.getString(R.string.unroute_from_group)
+                }, (dialog, which) -> listener.onUnroute(task))
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 }

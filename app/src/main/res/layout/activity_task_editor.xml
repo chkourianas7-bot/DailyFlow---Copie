@@ -93,6 +93,31 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/group_layout"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:hint="@string/group_field"
+                app:boxBackgroundColor="@color/df_background"
+                app:boxCornerRadiusBottomEnd="@dimen/df_radius_medium"
+                app:boxCornerRadiusBottomStart="@dimen/df_radius_medium"
+                app:boxCornerRadiusTopEnd="@dimen/df_radius_medium"
+                app:boxCornerRadiusTopStart="@dimen/df_radius_medium"
+                app:boxStrokeColor="@color/df_input_stroke"
+                app:boxStrokeWidth="1dp">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/group_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:cursorVisible="false"
+                    android:inputType="none"
+                    android:textColor="@color/df_text_primary"
+                    android:textSize="15sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/book_link_layout"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="match_parent"
