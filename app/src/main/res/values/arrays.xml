@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="repeat_options">
+        <item>@string/does_not_repeat</item>
+        <item>@string/every_day</item>
+        <item>@string/weekdays</item>
+        <item>@string/weekends</item>
+        <item>@string/specific_days</item>
+        <item>@string/every_week</item>
+    </string-array>
+
+    <string-array name="theme_options">
+        <item>@string/theme_light</item>
+        <item>@string/theme_dark</item>
+        <item>@string/theme_system</item>
+    </string-array>
+</resources>

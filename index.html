@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#258B55">
+<title>DailyFlow</title>
+<style>
+:root{
+  --primary:#258B55;--primary-d:#176B40;--on-primary:#fff;--pc:#E3F2EA;
+  --bg:#F8F9F8;--surface:#fff;--text:#202522;--text2:#5B6560;--stroke:#DDE2DF;--ptext:#1B7043;--btn:#1F7A49;--btn-h:#176B40;--pcbtn:#DCEFE4;
+  --purple:#8660BA;--purple-c:#F0EAF8;--blue:#6499D4;--blue-c:#E6EFF9;
+  --yellow:#E8BD57;--yellow-c:#FBF3DC;--neutral:#C9D0CC;--danger:#B3382E;
+  --shadow:0 1px 3px rgba(20,30,25,.08);
+}
+:root[data-theme=dark]{
+  --primary:#2E9C63;--pc:#1F3A2D;--bg:#151A18;--surface:#202824;--text:#EEF2EF;--text2:#AEB9B3;--stroke:#33403A;--ptext:#6FD39B;--btn:#23814F;--btn-h:#1D6B41;--pcbtn:#27483A;color-scheme:dark;
+  --purple:#AA8BDA;--purple-c:#2E2740;--blue:#7FAEE3;--blue-c:#223347;--yellow-c:#3A3220;--neutral:#4A5550;--danger:#F08B82;--shadow:none;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --primary:#2E9C63;--pc:#1F3A2D;--bg:#151A18;--surface:#202824;--text:#EEF2EF;--text2:#AEB9B3;--stroke:#33403A;--ptext:#6FD39B;--btn:#23814F;--btn-h:#1D6B41;--pcbtn:#27483A;color-scheme:dark;
+    --purple:#AA8BDA;--purple-c:#2E2740;--blue:#7FAEE3;--blue-c:#223347;--yellow-c:#3A3220;--neutral:#4A5550;--danger:#F08B82;--shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+#app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative}
+#screen{padding:16px 20px calc(110px + env(safe-area-inset-bottom));padding-top:calc(16px + env(safe-area-inset-top))}
+.i{display:block;flex:none}
+h1{font-size:24px;margin:0;font-weight:700}
+h2{font-size:17px;margin:0;font-weight:700}
+.muted{color:var(--text2);font-size:13px}
+.row{display:flex;align-items:center}
+.sp{flex:1;min-width:0}
+.card{background:var(--surface);border:1px solid var(--stroke);border-radius:20px;box-shadow:var(--shadow)}
+.pad{padding:18px}
+.section{margin-top:24px}
+.ibtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--text)}
+.ibtn.ring{border:1px solid var(--stroke);background:var(--surface)}
+.bar{height:10px;border-radius:6px;background:var(--pc);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--primary);border-radius:6px;transition:width .3s}
+.bar.sm{height:6px;border-radius:4px}
+.big{font-size:32px;font-weight:700;color:var(--ptext)}
+.counts{display:flex;margin-top:16px}
+.counts>div{flex:1}
+.counts b{display:flex;align-items:center;gap:6px;font-size:17px}
+.cats{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:none}
+.cat{flex:none;width:148px;padding:14px;text-align:left}
+.cico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.task{margin-top:8px;border-radius:16px;display:flex;align-items:center;min-height:64px;padding:0 4px}
+.task .ttl{font-weight:600;overflow-wrap:anywhere}
+.task.done .ttl{text-decoration:line-through;color:var(--text2)}
+.task .body{padding:10px 0;flex:1;min-width:0}
+.pill{color:var(--text);font-weight:600;font-size:12px;padding:3px 10px;border-radius:12px;margin:0 6px;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--stroke);background:var(--surface);border-radius:20px;padding:8px 16px;min-height:40px}
+.chip.on{background:var(--btn);color:#fff;border-color:var(--btn)}
+.ghead{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:12px;text-align:left}
+.ghead b{font-size:15px;flex:1;letter-spacing:.2px}
+.ghead .i{transition:transform .15s}
+.ghead.closed .i.chev{transform:rotate(-90deg)}
+.empty{text-align:center;padding:28px 12px}
+#screen.enter{animation:screenIn .28s cubic-bezier(.22,1,.36,1)}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card.task,.chip,.ibtn,.ghead,.menuitem,.setrow,.day,.cat{transition:transform .12s ease,background-color .15s ease,opacity .15s}
+.ibtn:active,.chip:active,.day:active,.cat:active{transform:scale(.93)}
+.menuitem:active,.setrow:active{background:var(--bg)}
+.ibtn:focus-visible,.btn:focus-visible,.chip:focus-visible,.t:focus-visible,.menuitem:focus-visible,.setrow:focus-visible,.day:focus-visible,.ghead:focus-visible,.cat:focus-visible,.fab button:focus-visible{outline:3px solid color-mix(in srgb,var(--btn) 55%,transparent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--surface);border:1px solid var(--stroke);border-bottom:0;border-radius:24px 24px 0 0;display:flex;align-items:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.06);z-index:5}
+#nav .t{flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--text2)}
+#nav .t.on{color:var(--ptext);font-weight:600}
+#nav .fab{flex:1;display:flex;justify-content:center}
+#nav .fab button{width:60px;height:60px;border-radius:50%;background:var(--btn);color:#fff;display:grid;place-items:center;transform:translateY(-16px);box-shadow:0 4px 12px rgba(20,90,55,.4);transition:transform .15s,box-shadow .15s,background .15s}
+#nav .fab button:active{transform:translateY(-16px) scale(.92)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.cal .wd{font-size:12px;color:var(--text2);padding:6px 0}
+.day{height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.day span{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:14px}
+.day.today span{border:2px solid var(--primary);font-weight:700}
+.day.sel span{background:var(--pc)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--neutral)}
+.dot.COMPLETED{background:var(--btn)}.dot.PARTIAL{background:var(--yellow)}.dot.MISSED{background:var(--purple)}
+.dot.FUTURE{background:transparent;border:1px solid var(--neutral)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px;font-size:12px;color:var(--text2)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.stats{display:flex;gap:10px;margin-top:16px}
+.stat{flex:1;padding:12px;border-radius:16px}
+.stat b{display:block;font-size:20px;margin-top:6px}
+.wk{display:flex;align-items:flex-end;gap:8px;height:70px;margin-top:10px}
+.wk div{flex:1;text-align:center;font-size:11px;color:var(--text2)}
+.wk i{display:block;background:var(--primary);border-radius:4px 4px 0 0;min-height:3px;margin-bottom:4px}
+.setrow{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:60px;width:100%;text-align:left}
+.setrow+.setrow{border-top:1px solid var(--stroke)}
+.sico{width:36px;height:36px;border-radius:50%;background:var(--pc);color:var(--ptext);display:grid;place-items:center;flex:none}
+.sect{margin:24px 0 8px;font-size:12px;font-weight:700;color:var(--text2);letter-spacing:.6px}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--pc);color:var(--ptext);display:grid;place-items:center;font-size:22px;font-weight:700}
+.seg{display:flex;border:1px solid var(--stroke);border-radius:12px;overflow:hidden}
+.seg button{padding:8px 12px;font-size:13px}
+.seg button{transition:background .15s,color .15s}
+.seg button.on{background:var(--btn);color:#fff}
+.btn{background:var(--btn);color:#fff;border-radius:22px;padding:11px 20px;font-weight:600;min-height:44px;transition:transform .12s,background .15s,opacity .15s}
+.btn:hover{background:var(--btn-h)}
+.btn:active{transform:scale(.96)}
+.btn.tonal{background:var(--pcbtn);color:var(--ptext)}
+.btn.tonal:hover{filter:brightness(.96)}
+.btn.ghost{background:transparent;color:var(--text)}
+.btn.ghost:hover{background:var(--bg)}
+.btn.danger{background:#B3382E;color:#fff}
+.btn.danger:hover{background:#9A2F26}
+.sw{position:relative;width:46px;height:26px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;border-radius:13px;background:var(--neutral);transition:.2s;pointer-events:none}
+.sw i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--btn)}
+.sw input:checked+i:after{transform:translateX(20px)}
+#modal{position:fixed;inset:0;z-index:20;display:none}
+#modal.show{display:block}
+#modal.closing{pointer-events:none}
+.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .28s ease;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#modal.in .backdrop{opacity:1}
+.sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--surface);border-radius:24px 24px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,100%);opacity:.6;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s ease;will-change:transform;box-shadow:0 -8px 30px rgba(0,0,0,.18);overscroll-behavior:contain}
+#modal.in .sheet{transform:translate(-50%,0);opacity:1}
+#modal.closing .sheet{transition:transform .24s cubic-bezier(.4,0,1,1),opacity .2s ease}
+.sheet:before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:var(--stroke);margin:0 auto 14px}
+.sheet.swap>*{animation:fadeUp .22s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sheet h2{margin-bottom:14px}
+label.f{display:block;margin-top:14px;font-size:13px;color:var(--text2)}
+.in{display:block;width:100%;margin-top:6px;padding:11px 12px;color:var(--text);border:1px solid var(--stroke);border-radius:12px;background:var(--bg);min-height:44px}
+.in{transition:border-color .15s,box-shadow .15s}
+.in:focus{outline:0;border-color:var(--btn);box-shadow:0 0 0 3px color-mix(in srgb,var(--btn) 25%,transparent)}
+.in::placeholder{color:var(--text2);opacity:.8}
+textarea.in{resize:vertical;min-height:70px}
+.days{display:flex;gap:6px;margin-top:8px}
+.days label{flex:1;text-align:center;border:1px solid var(--stroke);border-radius:10px;padding:8px 0;font-size:13px;cursor:pointer}
+.days input{display:none}
+.days input:checked+span{color:var(--primary);font-weight:700}
+.days label:has(input:checked){background:var(--pc);border-color:var(--primary)}
+.err{color:var(--danger);font-size:13px;margin-top:10px;min-height:18px}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.menuitem{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;min-height:48px;text-align:left;border-bottom:1px solid var(--stroke)}
+.menuitem:last-child{border-bottom:0}
+.sw-pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.sw-pick button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;display:grid;place-items:center;font-size:18px}
+.sw-pick button.on{border-color:var(--text)}
+.sw-pick.ico button{background:var(--bg);border-radius:12px}
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,12px) scale(.96);background:#202522;color:#fff;border:1px solid rgba(255,255,255,.12);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.9,.3,1.2);max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.noteta{width:100%;min-height:50vh;border:0;background:transparent;resize:none;outline:none;line-height:1.6}
+.hint{white-space:pre-line}
+/* ============================== alarms and sounds ============================== */
+.notice{background:var(--yellow-c);border:1px solid color-mix(in srgb,var(--yellow) 55%,var(--stroke));border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.45;margin-top:10px}
+.notice b{font-weight:700}
+.setrow select.in,.setrow input.in{width:auto;margin:0;min-height:40px}
+.soundrow{display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:52px}
+.soundrow+.soundrow{border-top:1px solid var(--stroke)}
+.soundrow b{font-size:14px;font-weight:600}
+.soundrow .btn{padding:7px 14px;min-height:38px;border-radius:14px;font-size:13px}
+.soundrow .ibtn{width:38px;height:38px}
+input[type=range].vol{width:100%;margin:8px 0 0;accent-color:var(--btn);height:28px}
+.volval{min-width:38px;text-align:right;font-weight:700;font-size:13px;color:var(--text2)}
+#alarm{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+#alarm.show{display:flex}
+#alarm .alarm-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:alarmFade .25s ease both}
+.alarm-card{position:relative;width:100%;max-width:420px;background:var(--surface);color:var(--text);border:1px solid var(--stroke);border-radius:26px;padding:26px 22px;box-shadow:0 18px 60px rgba(0,0,0,.35);text-align:center;animation:alarmIn .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes alarmFade{from{opacity:0}to{opacity:1}}
+@keyframes alarmIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.alarm-icon{width:74px;height:74px;border-radius:50%;background:var(--pc);color:var(--primary);display:grid;place-items:center;margin:0 auto 14px;animation:alarmPulse 1.1s ease-in-out infinite alternate}
+@keyframes alarmPulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 35%,transparent)}to{box-shadow:0 0 0 16px transparent}}
+.alarm-time{font-size:15px;font-weight:700;color:var(--ptext);letter-spacing:.4px}
+.alarm-card h2{font-size:24px;margin:8px 0 6px;overflow-wrap:anywhere}
+.alarm-desc{color:var(--text2);font-size:13px;margin:0}
+.alarm-actions{display:flex;gap:10px;margin-top:22px}
+.alarm-actions .btn{flex:1}
+.alarm-snooze{margin-top:14px;display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.alarm-snooze .chip{padding:7px 14px;min-height:38px;font-size:13px}
+.alarm-snooze .chip.on{border-color:var(--primary);background:var(--pc);color:var(--ptext);font-weight:700}
+.alarm-note{font-size:12px;color:var(--text2);margin-top:14px}
+body.alarm-open{overflow:hidden}
+body.alarm-open #app,body.alarm-open #nav{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.alarm-icon{animation:none}.alarm-card{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="screen"></main>
+  <nav id="nav" aria-label="Main">
+    <button class="t" data-a="tab" data-v="home"></button>
+    <button class="t" data-a="tab" data-v="tasks"></button>
+    <div class="fab"><button data-a="add" aria-label="Add task"></button></div>
+    <button class="t" data-a="tab" data-v="progress"></button>
+    <button class="t" data-a="tab" data-v="profile"></button>
+  </nav>
+</div>
+<div id="modal" role="presentation"></div>
+<div id="alarm" role="alertdialog" aria-modal="true" aria-labelledby="alarmTitle" aria-describedby="alarmDesc"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept=".csv,text/csv,text/plain" hidden>
+<input type="file" id="soundFile" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/ogg,.mp3,.wav,.ogg" hidden>
+
+<script>
+'use strict';
+/* ============================== helpers ============================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&ymd(pd(s))===s;
+const fmtTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+const fmtLong=s=>pd(s).toLocaleDateString([],{year:'numeric',month:'long',day:'numeric'});
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const ICON={
+home:'M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z',
+tasks:'M4,10.5c-0.83,0 -1.5,0.67 -1.5,1.5s0.67,1.5 1.5,1.5 1.5,-0.67 1.5,-1.5 -0.67,-1.5 -1.5,-1.5zM4,4.5c-0.83,0 -1.5,0.67 -1.5,1.5S3.17,7.5 4,7.5 5.5,6.83 5.5,6 4.83,4.5 4,4.5zM4,16.5c-0.83,0 -1.5,0.68 -1.5,1.5s0.68,1.5 1.5,1.5 1.5,-0.68 1.5,-1.5 -0.67,-1.5 -1.5,-1.5zM7,19h14v-2L7,17v2zM7,13h14v-2L7,11v2zM7,5v2h14L21,5L7,5z',
+progress:'M5,9.2h3L8,19L5,19zM10.6,5h2.8v14h-2.8zM16.2,13L19,13v6h-2.8z',
+person:'M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z',
+add:'M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+bell:'M12,22c1.1,0 2,-0.9 2,-2h-4c0,1.1 0.89,2 2,2zM18,16v-5c0,-3.07 -1.64,-5.64 -4.5,-6.32V4c0,-0.83 -0.67,-1.5 -1.5,-1.5s-1.5,0.67 -1.5,1.5v0.68C7.63,5.36 6,7.92 6,11v5l-2,2v1h16v-1l-2,-2z',
+search:'M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z',
+more:'M12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM12,16c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z',
+star:'M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z',
+starb:'M22,9.24l-7.19,-0.62L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21 12,17.27 18.18,21l-1.63,-7.03L22,9.24zM12,15.4l-3.76,2.27 1,-4.28 -3.32,-2.88 4.38,-0.38L12,6.1l1.71,4.04 4.38,0.38 -3.32,2.88 1,4.28L12,15.4z',
+left:'M15.41,7.41L14,6l-6,6 6,6 1.41,-1.41L10.83,12z',
+right:'M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z',
+chev:'M16.59,8.59L12,13.17 7.41,8.59 6,10l6,6 6,-6z',
+done:'M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM10,17l-5,-5 1.41,-1.41L10,14.17l7.59,-7.59L19,8l-9,9z',
+prog:'M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20L12,4c4.42,0 8,3.58 8,8s-3.58,8 -8,8z',
+todo:'M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8z',
+trophy:'M19,5h-2V3H7v2H5c-1.1,0 -2,0.9 -2,2v1c0,2.55 1.92,4.63 4.39,4.94 0.63,1.5 1.98,2.63 3.61,2.96V19H7v2h10v-2h-4v-3.1c1.63,-0.33 2.98,-1.46 3.61,-2.96C19.08,12.63 21,10.55 21,8V7c0,-1.1 -0.9,-2 -2,-2zM5,8V7h2v3.82C5.84,10.4 5,9.3 5,8zM19,8c0,1.3 -0.84,2.4 -2,2.82V7h2v1z',
+edit:'M3,17.25V21h3.75L17.81,9.94l-3.75,-3.75L3,17.25zM20.71,7.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.34,-2.34c-0.39,-0.39 -1.02,-0.39 -1.41,0l-1.83,1.83 3.75,3.75 1.83,-1.83z',
+del:'M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z',
+down:'M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z',
+up:'M9,16h6v-6h4l-7,-7 -7,7h4zM5,18h14v2H5z',
+clock:'M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM12.5,7H11v6l5.25,3.15 0.75,-1.23 -4.5,-2.67z',
+info:'M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM13,17h-2v-6h2v6zM13,9h-2L11,7h2v2z',
+folder:'M10,4H4c-1.1,0 -1.99,0.9 -1.99,2L2,18c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V8c0,-1.1 -0.9,-2 -2,-2h-8l-2,-2z',
+moon:'M9,2c-1.05,0 -2.05,0.16 -3,0.46 4.06,1.27 7,5.06 7,9.54 0,4.48 -2.94,8.27 -7,9.54 0.95,0.3 1.95,0.46 3,0.46 5.52,0 10,-4.48 10,-10S14.52,2 9,2z',
+note:'M14,2H6c-1.1,0 -1.99,0.9 -1.99,2L4,20c0,1.1 0.89,2 1.99,2H18c1.1,0 2,-0.9 2,-2V8l-6,-6zM16,18H8v-2h8v2zM16,14H8v-2h8v2zM13,9V3.5L18.5,9H13z'
+};
+const svg=(n,s=24)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}" fill="currentColor"/></svg>`;
+
+/* ============================== storage (CSV) ============================== */
+/* Each table is kept as CSV text in localStorage (df_<table>) and can be exported/imported as CSV. */
+const TABLES={
+  categories:['id','name','color','icon','createdAt'],
+  tasks:['id','categoryId','title','description','taskType','status','repeatRule','reminderEnabled','reminderTime','startDate','dueDate','isFavorite','isArchived','createdAt','reminderType','alarmSound','notificationSound'],
+  completions:['id','taskId','date','status','completedAt'],
+  notes:['id','date','content','updatedAt']
+};
+/** Columns added after 1.0 keep old localStorage data and old CSV backups importable. */
+const OPTIONAL={tasks:['reminderType','alarmSound','notificationSound']};
+const NUMF=new Set(['id','categoryId','taskId']);
+const BOOLF=new Set(['reminderEnabled','isFavorite','isArchived']);
+let db={categories:[],tasks:[],completions:[],notes:[]};
+let compIdx=new Map();
+
+const csvQ=v=>{v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function toCSV(name){
+  const h=TABLES[name];
+  return [h.join(',')].concat(db[name].map(r=>h.map(k=>csvQ(r[k])).join(','))).join('\r\n');
+}
+function parseCSV(text){
+  const rows=[];let row=[],f='',q=false;
+  text=text.replace(/^﻿/,'');
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; }
+      else f+=c;
+    }else if(c==='"') q=true;
+    else if(c===','){row.push(f);f='';}
+    else if(c==='\n'||c==='\r'){
+      if(c==='\r'&&text[i+1]==='\n')i++;
+      row.push(f);f='';rows.push(row);row=[];
+    }else f+=c;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  return rows.filter(r=>!(r.length===1&&r[0]===''));
+}
+function rowsToObjects(name,rows){
+  const header=rows[0]||[];
+  const need=TABLES[name];
+  const optional=OPTIONAL[name]||[];
+  if(!need.filter(k=>!optional.includes(k)).every(k=>header.includes(k)))throw new Error('Missing columns in '+name);
+  return rows.slice(1).map(r=>{
+    const o={};
+    header.forEach((k,i)=>{
+      if(!need.includes(k))return;
+      let v=r[i]==null?'':r[i];
+      if(NUMF.has(k))v=Number(v);
+      else if(BOOLF.has(k))v=v==='true';
+      o[k]=v;
+    });
+    return o;
+  });
+}
+function reindex(){compIdx=new Map(db.completions.map(c=>[c.taskId+'|'+c.date,c]))}
+function save(){
+  try{for(const n of Object.keys(TABLES))localStorage.setItem('df_'+n,toCSV(n));}
+  catch(e){toast('Could not save: storage is full or blocked')}
+  reindex();
+}
+function load(){
+  try{
+    for(const n of Object.keys(TABLES)){
+      const t=localStorage.getItem('df_'+n);
+      db[n]=t?rowsToObjects(n,parseCSV(t)):[];
+    }
+  }catch(e){console.error(e);}
+  if(!db.categories.length)seed();
+  normalizeTasks();
+  reindex();
+}
+function seed(){
+  const now=new Date().toISOString();
+  db.categories=[
+    {id:1,name:'Home',color:'#258B55',icon:'🏠',createdAt:now},
+    {id:2,name:'Work / School',color:'#6499D4',icon:'💼',createdAt:now},
+    {id:3,name:'Worship / Ibadah',color:'#9671C8',icon:'🕌',createdAt:now}];
+  save();
+}
+const nid=n=>db[n].reduce((m,r)=>Math.max(m,r.id),0)+1;
+const pref=(k,d)=>{try{const v=localStorage.getItem('dfp_'+k);return v==null?d:v}catch(e){return d}};
+const setPref=(k,v)=>{try{localStorage.setItem('dfp_'+k,v)}catch(e){}};
+
+/* ============================== sounds and sound settings ============================== */
+const BUILTIN_SOUNDS=[
+  {id:'chime',name:'Chime'},
+  {id:'bell',name:'Bell'},
+  {id:'beep',name:'Beep'},
+  {id:'digital',name:'Digital'},
+  {id:'soft',name:'Soft'},
+  {id:'rise',name:'Rise'}
+];
+const SOUND_DEFAULTS={alarmSound:'chime',notifSound:'bell',snooze:'5',volume:'80',vibrate:'1'};
+const SETTINGS_KEYS=Object.keys(SOUND_DEFAULTS);
+const CUSTOM_KEY='dfp_customSounds';
+let customSounds={};
+function loadCustomSounds(){
+  try{const v=JSON.parse(localStorage.getItem(CUSTOM_KEY)||'{}');customSounds=v&&typeof v==='object'?v:{}}
+  catch(e){customSounds={}}
+}
+function persistCustomSounds(){
+  try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(customSounds));return true}
+  catch(e){toast('Could not save the sound: storage is full');return false}
+}
+function soundName(id){
+  if(!id)return 'Default';
+  const b=BUILTIN_SOUNDS.find(s=>s.id===id);if(b)return b.name;
+  if(id.startsWith('custom:')){const c=customSounds[id.slice(7)];return c?c.name:'Custom sound'}
+  return 'Default';
+}
+function allSounds(){
+  return BUILTIN_SOUNDS.concat(Object.keys(customSounds).map(k=>({id:'custom:'+k,name:customSounds[k].name||'Custom sound',custom:true})));
+}
+function validSound(id){
+  if(!id)return '';
+  if(BUILTIN_SOUNDS.some(s=>s.id===id))return id;
+  if(id.startsWith('custom:')&&customSounds[id.slice(7)])return id;
+  return '';
+}
+function soundOptions(selected,defaultName){
+  const list=allSounds().map(s=>`<option value="${esc(s.id)}" ${s.id===selected?'selected':''}>${esc(s.name)}${s.custom?' (custom)':''}</option>`).join('');
+  return `<option value="" ${!selected?'selected':''}>Use default (${esc(defaultName)})</option>${list}`;
+}
+function defaultSoundOptions(selected){
+  return allSounds().map(s=>`<option value="${esc(s.id)}" ${s.id===selected?'selected':''}>${esc(s.name)}${s.custom?' (custom)':''}</option>`).join('');
+}
+function normalizeTasks(){
+  for(const t of db.tasks){
+    if(!['NONE','NOTIFICATION','ALARM'].includes(t.reminderType))
+      t.reminderType=t.reminderEnabled?'NOTIFICATION':'NONE';
+    t.alarmSound=validSound(t.alarmSound);
+    t.notificationSound=validSound(t.notificationSound);
+    t.reminderEnabled=t.reminderType!=='NONE';
+  }
+}
+
+/* ============================== audio engine ============================== */
+/* Sounds are synthesised with the Web Audio API, so no audio files are bundled
+   and nothing is fetched from the network. Custom uploads live in localStorage. */
+const SOUND_PATTERNS={
+  chime:{period:2.0,notes:[[0,880,.6,'sine',.45],[.22,1318.5,.7,'sine',.32],[.5,1760,.9,'sine',.18]]},
+  bell:{period:2.8,notes:[[0,660,1.5,'triangle',.4],[0,1320,1.2,'sine',.16],[.02,1815,1.0,'sine',.1],[.65,990,1.3,'triangle',.18]]},
+  beep:{period:1.4,notes:[[0,988,.12,'square',.22],[.2,988,.12,'square',.22],[.4,988,.12,'square',.22]]},
+  digital:{period:1.8,notes:[[0,1046,.1,'sawtooth',.2],[.14,1318,.1,'sawtooth',.2],[.28,1568,.18,'sawtooth',.2],[.8,1318,.1,'sawtooth',.16],[.94,1568,.22,'sawtooth',.16]]},
+  soft:{period:3.0,notes:[[0,523.25,1.3,'sine',.26],[.32,659.25,1.3,'sine',.22],[.64,783.99,1.5,'sine',.18]]},
+  rise:{period:2.6,notes:[[0,392,1.0,'sine',.26],[.5,523.25,1.0,'sine',.26],[1.0,659.25,1.1,'sine',.26],[1.5,783.99,1.4,'sine',.3]]}
+};
+let ac=null,audioUnlocked=false,alarmSoundHandle=null,previewHandle=null,alarmState=null;
+let alarmQueue=[],snoozes=[],hiddenTimer=null,alarmPrevFocus=null;
+function volumeLevel(){
+  const v=Number(pref('volume',SOUND_DEFAULTS.volume));
+  return (isFinite(v)?Math.min(100,Math.max(0,v)):80)/100;
+}
+function ensureAudioContext(){
+  if(!ac){
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return null;
+    try{ac=new C()}catch(e){return null}
+  }
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  return ac;
+}
+function unlockAudio(){
+  const c=ensureAudioContext();if(!c)return;
+  const ok=()=>{
+    if(c.state!=='running')return;
+    const was=audioUnlocked;audioUnlocked=true;
+    const n=$('#audioNotice');if(n)n.remove();
+    if(!was&&alarmState)startAlarmSound(alarmState.sound);
+  };
+  if(c.state==='running')ok();else c.resume().then(ok).catch(()=>{});
+}
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+document.addEventListener('keydown',unlockAudio);
+function volumeMaster(){
+  const c=ensureAudioContext();if(!c)return null;
+  const g=c.createGain();
+  g.gain.value=volumeLevel()*.55;
+  g.connect(c.destination);
+  return {c,g};
+}
+function scheduleNotes(id,start,master){
+  const p=SOUND_PATTERNS[id];
+  if(!p||!ac)return 0;
+  for(const [off,freq,dur,type,amp] of p.notes){
+    try{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type=type;
+      o.frequency.setValueAtTime(freq,start+off);
+      g.gain.setValueAtTime(.0001,start+off);
+      g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),start+off+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,start+off+dur);
+      o.connect(g);g.connect(master);
+      o.start(start+off);o.stop(start+off+dur+.06);
+      o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}};
+    }catch(e){/* a closed context must not break the alarm UI */}
+  }
+  return p.period;
+}
+function builtinHandle(id,loop){
+  const m=volumeMaster();if(!m)return null;
+  const start=m.c.currentTime+.04,period=scheduleNotes(id,start,m.g);
+  let timer=null;
+  if(loop&&period){
+    let next=start+period;
+    timer=setInterval(()=>{
+      if(!ac)return;
+      if(ac.state==='suspended')ac.resume().catch(()=>{});
+      const t=ac.currentTime;
+      while(next<t+1.6){scheduleNotes(id,next,m.g);next+=period}
+    },400);
+  }
+  return {type:'builtin',gain:m.g,timer};
+}
+function customHandle(id,loop){
+  const c=customSounds[id.slice(7)];
+  if(!c||!c.data)return null;
+  const a=new Audio(c.data);
+  a.loop=!!loop;a.volume=volumeLevel();
+  const p=a.play();
+  if(p&&p.catch)p.catch(()=>{});
+  return {type:'audio',audio:a};
+}
+function stopHandle(h){
+  if(!h)return;
+  if(h.timer)clearInterval(h.timer);
+  if(h.gain){try{h.gain.disconnect()}catch(e){}}
+  if(h.audio){try{h.audio.pause();h.audio.src=''}catch(e){}}
+}
+function startSoundHandle(id,loop){
+  if(!validSound(id))return null;
+  return id.startsWith('custom:')?customHandle(id,loop):builtinHandle(id,loop);
+}
+function alarmSoundFor(t){return validSound(t&&t.alarmSound)||pref('alarmSound',SOUND_DEFAULTS.alarmSound)}
+function notifSoundFor(t){return validSound(t&&t.notificationSound)||pref('notifSound',SOUND_DEFAULTS.notifSound)}
+function startAlarmSound(id){
+  stopHandle(alarmSoundHandle);alarmSoundHandle=null;
+  alarmSoundHandle=startSoundHandle(id||pref('alarmSound',SOUND_DEFAULTS.alarmSound),true);
+}
+function stopAlarmSound(){stopHandle(alarmSoundHandle);alarmSoundHandle=null}
+function previewSound(id){
+  unlockAudio();
+  stopHandle(previewHandle);previewHandle=null;
+  const snd=validSound(id)||pref('alarmSound',SOUND_DEFAULTS.alarmSound);
+  previewHandle=startSoundHandle(snd,false);
+  if(!previewHandle){toast('Tap the page once to allow sound');return}
+  toast('Playing '+soundName(snd));
+}
+function playNotificationSound(t){
+  const c=ensureAudioContext();
+  if(!c||c.state!=='running')return;
+  const h=startSoundHandle(notifSoundFor(t),false);
+  if(h)setTimeout(()=>stopHandle(h),3500);
+}
+function canVibrate(){return !('userActivation' in navigator)||navigator.userActivation.hasBeenActive}
+function vibrateAlarm(){
+  if(pref('vibrate',SOUND_DEFAULTS.vibrate)!=='1'||!canVibrate())return;
+  try{navigator.vibrate&&navigator.vibrate([0,500,250,500,250,500])}catch(e){}
+}
+function stopVibrate(){if(!canVibrate())return;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+
+/* ============================== domain logic ============================== */
+const catOf=id=>db.categories.find(c=>c.id===id);
+const taskOf=id=>db.tasks.find(t=>t.id===id);
+const isRecurring=t=>t.taskType==='RECURRING';
+
+/** True if the task has an instance on `date`. Archived tasks still count so history stays intact. */
+function scheduledOn(t,date){
+  if(date<t.startDate)return false;
+  if(!isRecurring(t)||t.repeatRule==='NONE')return date===t.startDate;
+  if(t.dueDate&&date>t.dueDate)return false;
+  const dow=pd(date).getDay(),r=t.repeatRule;
+  if(r==='DAILY')return true;
+  if(r==='WEEKDAYS')return dow>=1&&dow<=5;
+  if(r==='WEEKENDS')return dow===0||dow===6;
+  if(r==='WEEKLY')return dow===pd(t.startDate).getDay();
+  if(r.startsWith('DAYS:'))return r.slice(5).split(',').map(Number).includes(dow);
+  return false;
+}
+function statusOf(t,date){const c=compIdx.get(t.id+'|'+date);return c?c.status:'TODO'}
+function setStatus(t,date,st){
+  const key=t.id+'|'+date,ex=compIdx.get(key);
+  if(st==='TODO'){
+    if(ex)db.completions=db.completions.filter(c=>c!==ex);
+  }else if(ex){ex.status=st;ex.completedAt=st==='DONE'?new Date().toISOString():'';}
+  else db.completions.push({id:nid('completions'),taskId:t.id,date,status:st,completedAt:st==='DONE'?new Date().toISOString():''});
+  if(!isRecurring(t)||t.repeatRule==='NONE')t.status=st;
+  save();
+}
+const activeTasks=()=>db.tasks.filter(t=>!t.isArchived);
+/** Instances visible on the Today list: scheduled today plus unfinished one-time tasks from earlier days. */
+function homeItems(){
+  const d=today(),out=[];
+  for(const t of activeTasks()){
+    if(scheduledOn(t,d))out.push({t,date:d});
+    else if(!isRecurring(t)&&t.startDate<d&&statusOf(t,t.startDate)!=='DONE')out.push({t,date:t.startDate});
+  }
+  return out;
+}
+function isOverdue(it){
+  if(statusOf(it.t,it.date)==='DONE')return false;
+  const d=today();
+  if(it.date<d)return true;
+  return it.date===d&&!!it.t.reminderTime&&it.t.reminderTime<nowHM();
+}
+function sortItems(items){
+  const rank=it=>statusOf(it.t,it.date)==='DONE'?3:isOverdue(it)?0:it.t.reminderTime?1:2;
+  return items.slice().sort((a,b)=>rank(a)-rank(b)||(a.t.reminderTime||'99').localeCompare(b.t.reminderTime||'99')||a.t.title.localeCompare(b.t.title));
+}
+function countItems(items){
+  const r={done:0,prog:0,todo:0,total:items.length};
+  for(const it of items){const s=statusOf(it.t,it.date);if(s==='DONE')r.done++;else if(s==='IN_PROGRESS')r.prog++;else r.todo++;}
+  return r;
+}
+const pct=(a,b)=>b>0?Math.round(a*100/b):0;
+function dayCount(date){return countItems(db.tasks.filter(t=>scheduledOn(t,date)).map(t=>({t,date})))}
+function dayStatus(date){
+  const c=dayCount(date);
+  if(!c.total)return'NONE';
+  if(date>today())return'FUTURE';
+  if(c.done===c.total)return'COMPLETED';
+  return c.done>0||c.prog>0?'PARTIAL':'MISSED';
+}
+function monthStats(ym){
+  const [y,m]=ym.split('-').map(Number),n=new Date(y,m,0).getDate(),t=today();
+  const r={done:0,prog:0,todo:0,total:0,dayPcts:[],best:null};
+  for(let d=1;d<=n;d++){
+    const date=`${ym}-${pad(d)}`;
+    if(date>t)break;
+    const c=dayCount(date);
+    if(!c.total)continue;
+    r.done+=c.done;r.prog+=c.prog;r.todo+=c.todo;r.total+=c.total;
+    const p=pct(c.done,c.total);r.dayPcts.push(p);
+    if(!r.best||p>r.best.p||(p===r.best.p&&c.done>r.best.done))r.best={date,p,done:c.done};
+  }
+  r.percent=pct(r.done,r.total);
+  r.avg=r.dayPcts.length?Math.round(r.dayPcts.reduce((a,b)=>a+b,0)/r.dayPcts.length):0;
+  return r;
+}
+function repeatLabel(t){
+  if(!isRecurring(t)||t.repeatRule==='NONE')return'';
+  const r=t.repeatRule;
+  if(r==='DAILY')return'Every day';
+  if(r==='WEEKDAYS')return'Weekdays';
+  if(r==='WEEKENDS')return'Weekends';
+  if(r==='WEEKLY')return'Every '+DOW[pd(t.startDate).getDay()];
+  if(r.startsWith('DAYS:'))return r.slice(5).split(',').map(n=>DOW[n]).join(', ');
+  return'';
+}
+/** Tasks listed on the Tasks screen. */
+function liveItems(){
+  const d=today(),out=[];
+  for(const t of activeTasks()){
+    if(isRecurring(t)&&t.repeatRule!=='NONE'){
+      if(t.dueDate&&t.dueDate<d)continue;
+      out.push({t,date:d,notToday:!scheduledOn(t,d)});
+    }else if(t.startDate>=d||statusOf(t,t.startDate)!=='DONE')out.push({t,date:t.startDate});
+  }
+  return out;
+}
+
+/* ============================== UI state ============================== */
+const ui={tab:'home',filter:'ALL',search:'',searchOpen:false,collapsed:new Set(),
+  month:today().slice(0,7),selDay:today(),noteDate:today()};
+const ST={
+  TODO:{label:'To Do',icon:'todo',color:'var(--purple)',bg:'var(--purple-c)'},
+  IN_PROGRESS:{label:'In Progress',icon:'prog',color:'var(--yellow)',bg:'var(--yellow-c)'},
+  DONE:{label:'Done',icon:'done',color:'var(--primary)',bg:'var(--pc)'}
+};
+let toastTimer;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
+let modalTimer;
+function openModal(html){
+  const m=$('#modal');clearTimeout(modalTimer);
+  const open=m.classList.contains('show');
+  m.classList.remove('closing');
+  if(open&&m.querySelector('.sheet')){
+    const sh=m.querySelector('.sheet');sh.innerHTML=html;sh.scrollTop=0;
+    sh.classList.remove('swap');void sh.offsetWidth;sh.classList.add('swap');
+    m.classList.add('in');return;
+  }
+  m.innerHTML='<div class="backdrop" data-a="closeModal"></div><div class="sheet" role="dialog" aria-modal="true">'+html+'</div>';
+  m.classList.add('show');
+  void m.offsetWidth;
+  requestAnimationFrame(()=>m.classList.add('in'));
+}
+function closeModal(){
+  const m=$('#modal');
+  if(!m.classList.contains('show')||m.classList.contains('closing'))return;
+  m.classList.add('closing');m.classList.remove('in');
+  clearTimeout(modalTimer);
+  modalTimer=setTimeout(()=>{m.classList.remove('show','closing');m.innerHTML=''},260);
+}
+let confirmCb=null;
+function confirmBox(title,msg,okLabel,cb,danger=true){
+  confirmCb=cb;
+  openModal(`<h2>${esc(title)}</h2><p class="muted" style="font-size:15px">${esc(msg)}</p>
+  <div class="acts"><button class="btn ghost" data-a="closeModal">Cancel</button><button class="btn ${danger?'danger':''}" data-a="confirmOk">${esc(okLabel)}</button></div>`);
+}
+
+/* ============================== rendering ============================== */
+function renderNav(){
+  const defs={home:['home','Home'],tasks:['tasks','Tasks'],progress:['progress','Progress'],profile:['person','Profile']};
+  document.querySelectorAll('#nav .t').forEach(b=>{
+    const [ic,label]=defs[b.dataset.v];
+    b.innerHTML=svg(ic)+'<span>'+label+'</span>';
+    b.classList.toggle('on',ui.tab===b.dataset.v);
+    b.setAttribute('aria-current',ui.tab===b.dataset.v?'page':'false');
+  });
+  document.querySelector('#nav .fab button').innerHTML=svg('add',30);
+}
+function render(){
+  flushNote();
+  renderNav();
+  const s=$('#screen');
+  s.innerHTML=({home:renderHome,tasks:renderTasks,progress:renderProgress,profile:renderProfile,notes:renderNotes})[ui.tab]();
+  if(ui.tab==='tasks')renderTaskList();
+}
+function setTab(t){ui.tab=t;ui.selDay=today();render();window.scrollTo(0,0);enter()}
+function enter(){const s=$('#screen');s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter')}
+
+function statusBtn(it){
+  const s=statusOf(it.t,it.date),d=ST[s];
+  return `<button class="ibtn" style="color:${d.color}" data-a="toggle" data-id="${it.t.id}" data-d="${it.date}" aria-label="${esc(it.t.title)}: ${d.label}. Tap to ${s==='DONE'?'mark To Do':'mark done'}">${svg(d.icon)}</button>`;
+}
+function rowHTML(it,manage){
+  const {t,date}=it,s=statusOf(t,date),d=ST[s],cat=catOf(t.categoryId),sub=[];
+  if(!manage&&cat)sub.push(esc(cat.name));
+  if(t.reminderTime)sub.push(fmtTime(t.reminderTime));
+  if(manage&&repeatLabel(t))sub.push(esc(repeatLabel(t)));
+  if(manage&&!isRecurring(t)&&t.startDate!==today())sub.push(esc(pd(t.startDate).toLocaleDateString([],{month:'short',day:'numeric'})));
+  if(it.notToday)sub.push('Not scheduled today');
+  if(isOverdue(it))sub.push('<b style="color:var(--danger)">Overdue</b>');
+  return `<div class="card task ${s==='DONE'?'done':''}">
+    ${statusBtn(it)}
+    <div class="body"><div class="ttl">${esc(t.title)}</div>${sub.length?`<div class="muted">${sub.join(' • ')}</div>`:''}</div>
+    <span class="pill" style="background:${d.bg}">${d.label}</span>
+    ${manage?`<button class="ibtn" style="color:${t.isFavorite?'var(--yellow)':'var(--text2)'}" data-a="fav" data-id="${t.id}" aria-label="${t.isFavorite?'Remove from favorites':'Add to favorites'}">${svg(t.isFavorite?'star':'starb')}</button>
+    <button class="ibtn" style="color:var(--text2)" data-a="menu" data-id="${t.id}" data-d="${date}" aria-label="More options for ${esc(t.title)}">${svg('more')}</button>`:''}
+  </div>`;
+}
+function greeting(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
+
+function renderHome(){
+  const items=homeItems(),c=countItems(items),p=pct(c.done,c.total),name=pref('name','');
+  const cats=db.categories.map(cat=>{
+    const its=items.filter(i=>i.t.categoryId===cat.id),cc=countItems(its);
+    const live=activeTasks().filter(t=>t.categoryId===cat.id&&(!isRecurring(t)||!t.dueDate||t.dueDate>=today())).length;
+    return `<button class="card cat" data-a="catManager" aria-label="${esc(cat.name)}, ${live} tasks">
+      <div class="cico" style="background:${cat.color}22">${esc(cat.icon)}</div>
+      <div style="font-weight:700;margin-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cat.name)}</div>
+      <div class="muted">${live} ${live===1?'task':'tasks'}</div>
+      <div class="bar sm" style="margin-top:10px;background:var(--stroke)"><i style="width:${pct(cc.done,cc.total)}%;background:${cat.color}"></i></div></button>`;
+  }).join('');
+  return `<div class="row" style="align-items:flex-start;gap:12px">
+    <div class="sp"><h1>${esc(greeting())}${name?', '+esc(name):''}!</h1>
+      <div class="muted" style="margin-top:4px">Your little steps today make a big difference.</div>
+      <div class="muted" style="color:var(--ptext);margin-top:2px;font-weight:600">${esc(new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}</div></div>
+    <button class="ibtn ring" data-a="bell" aria-label="Notifications">${svg('bell')}</button></div>
+  <div class="card pad" style="margin-top:20px">
+    <div class="row"><h2 class="sp">Today's Progress</h2><span class="big">${p}%</span></div>
+    <div class="bar" style="margin-top:12px"><i style="width:${p}%"></i></div>
+    <div class="counts">
+      <div><b style="color:var(--primary)"><span style="color:var(--primary)">${svg('done',20)}</span>${c.done}</b><span class="muted">Completed</span></div>
+      <div><b><span style="color:var(--yellow)">${svg('prog',20)}</span>${c.prog}</b><span class="muted">In Progress</span></div>
+      <div><b><span style="color:var(--purple)">${svg('todo',20)}</span>${c.todo}</b><span class="muted">To Do</span></div></div></div>
+  <div class="section row"><h2 class="sp">Categories</h2><button data-a="catManager" style="color:var(--ptext);font-weight:600;min-height:44px">See All</button></div>
+  <div class="cats">${cats}</div>
+  <h2 class="section">Today's Tasks</h2>
+  ${items.length?sortItems(items).map(i=>rowHTML(i,false)).join(''):`<div class="empty"><h2>Nothing planned for today</h2><div class="muted">Tap + to add your first task.</div></div>`}
+  <button class="card pad row" style="width:100%;margin-top:24px;gap:12px;text-align:left" data-a="notes"><span class="sico">${svg('edit',20)}</span><span class="sp"><b>Daily notes</b><br><span class="muted">Reflect on your day</span></span><span style="color:var(--text2)">${svg('right')}</span></button>`;
+}
+
+function renderTasks(){
+  const chip=(v,l)=>`<button class="chip ${ui.filter===v?'on':''}" data-a="filter" data-v="${v}" aria-pressed="${ui.filter===v}">${l}</button>`;
+  return `<div class="row"><h1 class="sp">My Tasks</h1>
+    <button class="ibtn" data-a="searchToggle" aria-label="Search">${svg('search')}</button>
+    <button class="ibtn" data-a="tasksMore" aria-label="More options">${svg('more')}</button></div>
+  ${ui.searchOpen?`<input id="q" class="in" data-i="search" type="search" placeholder="Search tasks" value="${esc(ui.search)}" autocomplete="off">`:''}
+  <div class="chips">${chip('ALL','All')}${chip('TODO','To Do')}${chip('IN_PROGRESS','In Progress')}${chip('DONE','Done')}</div>
+  <div id="tasklist"></div>`;
+}
+function renderTaskList(){
+  const q=ui.search.trim().toLowerCase();
+  let items=liveItems().filter(i=>ui.filter==='ALL'||statusOf(i.t,i.date)===ui.filter);
+  if(q)items=items.filter(i=>(i.t.title+' '+i.t.description).toLowerCase().includes(q));
+  let html='';
+  for(const cat of db.categories){
+    const its=items.filter(i=>i.t.categoryId===cat.id).sort((a,b)=>a.t.title.localeCompare(b.t.title));
+    if(!its.length)continue;
+    const closed=ui.collapsed.has(cat.id);
+    html+=`<button class="ghead ${closed?'closed':''}" data-a="group" data-id="${cat.id}" aria-expanded="${!closed}">
+      <span class="cico" style="width:32px;height:32px;font-size:16px;background:${cat.color}22">${esc(cat.icon)}</span>
+      <b>${esc(cat.name.toUpperCase())} — ${its.length} ${its.length===1?'task':'tasks'}</b><span class="chev" style="color:var(--text2)">${svg('chev')}</span></button>`;
+    if(!closed)html+=its.map(i=>rowHTML(i,true)).join('');
+  }
+  $('#tasklist').innerHTML=html||`<div class="empty muted">${db.tasks.length?'No tasks match this filter.':'No tasks yet. Tap + to add one.'}</div>`;
+}
+
+function renderProgress(){
+  const ym=ui.month,[y,m]=ym.split('-').map(Number),st=monthStats(ym);
+  const prev=(()=>{const d=new Date(y,m-2,1);return monthStats(d.getFullYear()+'-'+pad(d.getMonth()+1))})();
+  const first=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),t=today();
+  let cells='';
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(w=>cells+=`<div class="wd">${w}</div>`);
+  for(let i=0;i<first;i++)cells+='<div></div>';
+  for(let d=1;d<=n;d++){
+    const date=`${ym}-${pad(d)}`,s=dayStatus(date);
+    const label={COMPLETED:'all done',PARTIAL:'partly done',MISSED:'nothing done',NONE:'no tasks',FUTURE:'upcoming'}[s];
+    cells+=`<button class="day ${date===t?'today':''} ${date===ui.selDay?'sel':''}" data-a="pickDay" data-d="${date}" aria-label="${esc(fmtLong(date))}, ${label}"><span>${d}</span><i class="dot ${s}"></i></button>`;
+  }
+  // current week summary (Mon-Sun)
+  const wd0=(pd(t).getDay()+6)%7,monday=addDays(t,-wd0);let wDone=0,wTot=0,bars='';
+  for(let i=0;i<7;i++){
+    const d=addDays(monday,i),c=dayCount(d),inc=d<=t;
+    if(inc){wDone+=c.done;wTot+=c.total;}
+    bars+=`<div><i style="height:${inc?Math.max(3,pct(c.done,c.total)*0.5):3}px;opacity:${inc&&c.total?1:.3}"></i>${['M','T','W','T','F','S','S'][i]}</div>`;
+  }
+  const trend=st.total&&prev.total?(st.percent-prev.percent):null;
+  const trendTxt=trend==null?'Not enough data to compare yet':trend>0?`Up ${trend} points from last month`:trend<0?`Down ${-trend} points from last month`:'Same as last month';
+  const msg=!st.total?'Add tasks to start tracking your progress.':st.percent>=80?'Excellent work! Keep the momentum going.':st.percent>=50?'Good progress. Keep going!':'Every small step counts. You can do this.';
+  const sel=ui.selDay&&ui.selDay.startsWith(ym)?ui.selDay:null;
+  const selItems=sel?db.tasks.filter(x=>scheduledOn(x,sel)).map(x=>({t:x,date:sel})):[];
+  return `<h1>Monthly Progress</h1>
+  <div class="row" style="margin-top:8px"><button class="ibtn" data-a="month" data-v="-1" aria-label="Previous month">${svg('left')}</button>
+    <h2 class="sp" style="text-align:center">${esc(new Date(y,m-1,1).toLocaleDateString([],{month:'long',year:'numeric'}))}</h2>
+    <button class="ibtn" data-a="month" data-v="1" aria-label="Next month">${svg('right')}</button></div>
+  <div class="card pad row" style="gap:16px;margin-top:8px"><div class="sp"><div class="muted">Overall Progress</div><div class="big">${st.percent}%</div>
+    <div class="bar" style="margin-top:8px"><i style="width:${st.percent}%"></i></div><div class="muted" style="margin-top:8px">${esc(msg)}</div></div>
+    <div class="sico" style="width:64px;height:64px;color:var(--primary)">${svg('trophy',30)}</div></div>
+  <div class="card" style="margin-top:16px;padding:12px"><div class="cal">${cells}</div>
+    <div class="legend"><span><i style="background:var(--primary)"></i>All done</span><span><i style="background:var(--yellow)"></i>Partial</span><span><i style="background:var(--purple)"></i>Nothing done</span><span><i style="background:var(--neutral)"></i>No tasks</span></div></div>
+  ${sel?`<h2 class="section" style="margin-top:20px">${esc(fmtLong(sel))}</h2>${selItems.length?sortItems(selItems).map(i=>rowHTML(i,false)).join(''):'<div class="muted" style="margin-top:6px">No tasks scheduled this day.</div>'}`:''}
+  <div class="stats">
+    <div class="card stat"><span style="color:var(--primary)">${svg('done')}</span><b>${st.done}</b><span class="muted">Completed</span></div>
+    <div class="card stat"><span style="color:var(--yellow)">${svg('prog')}</span><b>${st.prog}</b><span class="muted">In Progress</span></div>
+    <div class="card stat"><span style="color:var(--purple)">${svg('todo')}</span><b>${st.todo}</b><span class="muted">To Do</span></div></div>
+  <div class="card pad" style="margin-top:16px">
+    <div class="row"><b class="sp">This week</b><span class="muted">${pct(wDone,wTot)}%</span></div>
+    <div class="wk">${bars}</div>
+    <div class="row" style="margin-top:12px"><span class="muted sp">Monthly average</span><b>${st.dayPcts.length?st.avg+'%':'–'}</b></div>
+    <div class="row" style="margin-top:8px"><span class="muted sp">Best day</span><b>${st.best?esc(pd(st.best.date).toLocaleDateString([],{month:'short',day:'numeric'}))+' ('+st.best.p+'%)':'–'}</b></div>
+    <div class="row" style="margin-top:8px"><span class="muted sp">Trend</span><b style="text-align:right;font-weight:600">${esc(trendTxt)}</b></div></div>`;
+}
+
+let pendingNote=null,noteTimer=null;
+function noteOf(date){return db.notes.find(n=>n.date===date)}
+function renderNotes(){
+  const n=noteOf(ui.noteDate);
+  return `<div class="row"><h1 class="sp">Daily Notes</h1><button class="ibtn" style="color:var(--text2)" data-a="noteDelete" aria-label="Delete note">${svg('del')}</button></div>
+  <div class="row" style="margin-top:4px"><button class="ibtn" data-a="noteNav" data-v="-1" aria-label="Previous day">${svg('left')}</button>
+    <h2 class="sp" style="text-align:center">${esc(fmtLong(ui.noteDate))}</h2>
+    <button class="ibtn" data-a="noteNav" data-v="1" aria-label="Next day">${svg('right')}</button></div>
+  <div class="card pad" style="margin-top:8px"><textarea id="note" class="noteta" data-i="note" aria-label="Note for ${esc(fmtLong(ui.noteDate))}" placeholder="What did I accomplish?&#10;&#10;What should I improve?&#10;&#10;What should I do tomorrow?">${esc(n?n.content:'')}</textarea>
+  <div class="muted" id="noteState" style="font-size:12px">${n?'Saved automatically':'Changes are saved automatically'}</div></div>`;
+}
+function onNoteInput(v){
+  pendingNote={date:ui.noteDate,text:v};
+  $('#noteState').textContent='Saving…';
+  clearTimeout(noteTimer);noteTimer=setTimeout(()=>{flushNote();const s=$('#noteState');if(s)s.textContent='Saved'},600);
+}
+function flushNote(){
+  clearTimeout(noteTimer);
+  if(!pendingNote)return;
+  const {date,text}=pendingNote;pendingNote=null;
+  let n=noteOf(date);
+  if(!text.trim()){if(n)db.notes=db.notes.filter(x=>x!==n);}
+  else if(n){n.content=text;n.updatedAt=new Date().toISOString();}
+  else db.notes.push({id:nid('notes'),date,content:text,updatedAt:new Date().toISOString()});
+  save();
+}
+
+function renderProfile(){
+  const name=pref('name',''),theme=pref('theme','system'),notifOn=pref('notif','0')==='1',rem=pref('defReminder','');
+  const alarmSnd=pref('alarmSound',SOUND_DEFAULTS.alarmSound),notifSnd=pref('notifSound',SOUND_DEFAULTS.notifSound);
+  const snooze=pref('snooze',SOUND_DEFAULTS.snooze),vol=pref('volume',SOUND_DEFAULTS.volume),vib=pref('vibrate',SOUND_DEFAULTS.vibrate)==='1';
+  const notifBlocked='Notification' in window&&Notification.permission==='denied';
+  const soundRows=allSounds().map(s=>`<div class="soundrow"><span class="sp"><b>${esc(s.name)}</b>${s.custom?' <span class="muted">custom</span>':''}</span>
+    <button class="btn ghost" data-a="previewSound" data-id="${esc(s.id)}" aria-label="Preview ${esc(s.name)}">Preview</button>
+    ${s.custom?`<button class="ibtn" style="color:var(--danger)" data-a="deleteSound" data-id="${esc(s.id)}" aria-label="Delete ${esc(s.name)}">${svg('del',18)}</button>`:''}</div>`).join('');
+  const bytes=Object.keys(TABLES).reduce((s,k)=>s+toCSV(k).length,0)+JSON.stringify(customSounds).length;
+  const seg=(v,l)=>`<button class="${theme===v?'on':''}" data-a="theme" data-v="${v}" aria-pressed="${theme===v}">${l}</button>`;
+  return `<h1>Profile</h1>
+  <div class="card pad row" style="gap:14px;margin-top:16px"><div class="avatar" aria-hidden="true">${esc((name||'?').charAt(0).toUpperCase())}</div>
+    <div class="sp"><b style="font-size:17px">${esc(name||'Add your name')}</b></div><button class="btn tonal" data-a="editName" style="font-size:13px;padding:8px 14px">Edit profile</button></div>
+  <div class="sect">PREFERENCES</div>
+  <div class="card"><div class="setrow"><span class="sico">${svg('moon',20)}</span><span class="sp">Theme</span><div class="seg">${seg('light','Light')}${seg('dark','Dark')}${seg('system','System')}</div></div>
+   <label class="setrow"><span class="sico">${svg('bell',20)}</span><span class="sp">Reminder notifications<br><span class="muted">Only while DailyFlow is open</span></span><span class="sw"><input type="checkbox" data-i="notif" ${notifOn?'checked':''} aria-label="Reminder notifications"><i></i></span></label>
+   <label class="setrow"><span class="sico">${svg('clock',20)}</span><span class="sp">Default reminder time<br><span class="muted">Prefilled on new tasks</span></span><input class="in" style="width:auto;margin:0" type="time" data-i="defReminder" value="${esc(rem)}" aria-label="Default reminder time"></label></div>
+  <div class="sect">ALARMS AND SOUNDS</div>
+  <div class="card">
+   <div class="setrow"><span class="sico">${svg('bell',20)}</span><span class="sp">Default alarm sound</span><select class="in" style="width:auto;margin:0" data-i="alarmSound" aria-label="Default alarm sound">${defaultSoundOptions(alarmSnd)}</select></div>
+   <div class="setrow"><span class="sico">${svg('bell',20)}</span><span class="sp">Default notification sound</span><select class="in" style="width:auto;margin:0" data-i="notifSound" aria-label="Default notification sound">${defaultSoundOptions(notifSnd)}</select></div>
+   <div class="setrow"><span class="sico">${svg('clock',20)}</span><span class="sp">Default snooze</span><select class="in" style="width:auto;margin:0" data-i="snooze" aria-label="Default snooze duration">${[5,10,15].map(m=>`<option value="${m}" ${String(snooze)===String(m)?'selected':''}>${m} minutes</option>`).join('')}</select></div>
+   <div class="setrow" style="display:block;padding-top:12px;padding-bottom:12px"><div class="row" style="gap:10px"><span class="sico">${svg('bell',20)}</span><span class="sp">Volume</span><span class="volval" id="volVal">${esc(vol)}%</span></div>
+     <input class="vol" type="range" min="0" max="100" step="5" value="${esc(vol)}" data-i="volume" aria-label="Sound volume"></div>
+   <label class="setrow"><span class="sico">${svg('bell',20)}</span><span class="sp">Vibrate<br><span class="muted">When supported by this device</span></span><span class="sw"><input type="checkbox" data-i="vibrate" ${vib?'checked':''} aria-label="Vibrate for alarms"><i></i></span></label>
+   <button class="setrow" data-a="testAlarm"><span class="sico">${svg('bell',20)}</span><span class="sp">Test alarm<br><span class="muted">Rings with your default sound</span></span></button>
+   <button class="setrow" data-a="uploadSound"><span class="sico">${svg('up',20)}</span><span class="sp">Upload custom sound<br><span class="muted">mp3, wav or ogg · up to 1 MB</span></span></button>
+   <div class="setrow"><span class="sico">${svg('bell',20)}</span><span class="sp">Sounds<br><span class="muted">Tap Preview to listen</span></span></div>
+   ${soundRows}
+   ${!audioUnlocked?`<div class="notice" id="audioNotice" style="margin:12px 16px 0"><b>Sound is waiting for a tap.</b> Tap anywhere once to allow alarms and previews to play.</div>`:''}
+   ${notifBlocked?`<div class="notice" style="margin:12px 16px 0"><b>Notifications are blocked.</b> Reminder notifications cannot appear; allow them in your browser settings. In-page alarms still work.</div>`:''}
+   <div class="notice" style="margin:12px 16px 16px"><b>Alarms only work while this page stays open.</b> A web page cannot run in the background. For reliable background alarms, use the Android app version.</div>
+  </div>
+  <div class="sect">DATA</div>
+  <div class="card"><div class="setrow"><span class="sico">${svg('info',20)}</span><span class="sp">Local data overview<br><span class="muted">${db.tasks.length} tasks · ${db.categories.length} categories · ${db.completions.length} check-ins · ${db.notes.length} notes · ${(bytes/1024).toFixed(1)} KB</span></span></div>
+   <button class="setrow" data-a="exportBackup"><span class="sico">${svg('down',20)}</span><span class="sp">Export backup (CSV)<br><span class="muted">One file with all your data</span></span></button>
+   <button class="setrow" data-a="exportSeparate"><span class="sico">${svg('down',20)}</span><span class="sp">Export separate CSV files<br><span class="muted">tasks, categories, completions, notes</span></span></button>
+   <button class="setrow" data-a="importBackup"><span class="sico">${svg('up',20)}</span><span class="sp">Import backup (CSV)<br><span class="muted">Replaces current data</span></span></button>
+   <button class="setrow" data-a="clearData"><span class="sico" style="color:var(--danger)">${svg('del',20)}</span><span class="sp" style="color:var(--danger)">Clear application data</span></button></div>
+  <div class="sect">ABOUT</div>
+  <div class="card"><div class="setrow"><span class="sico">${svg('info',20)}</span><span class="sp">DailyFlow<br><span class="muted">Offline task and habit tracker. Data stays on this device.</span></span></div>
+   <div class="setrow"><span class="sico">${svg('info',20)}</span><span class="sp">Version</span><span class="muted">1.0.0</span></div></div>`;
+}
+
+/* ============================== task form ============================== */
+let busy=false;
+function taskForm(t){
+  const edit=!!t,cats=db.categories;
+  const v=t||{title:'',description:'',categoryId:cats[0].id,taskType:'ONE_TIME',repeatRule:'NONE',reminderTime:pref('defReminder',''),startDate:today(),dueDate:'',isFavorite:false,reminderType:'NONE'};
+  let rule=v.repeatRule,days=[];
+  if(rule.startsWith('DAYS:')){days=rule.slice(5).split(',').map(Number);rule='DAYS';}
+  if(isRecurring(v)&&rule==='NONE')rule='DAILY';
+  const rType=['NONE','NOTIFICATION','ALARM'].includes(v.reminderType)?v.reminderType:(v.reminderEnabled?'NOTIFICATION':'NONE');
+  const defAlarmName=soundName(pref('alarmSound',SOUND_DEFAULTS.alarmSound)),defNotifName=soundName(pref('notifSound',SOUND_DEFAULTS.notifSound));
+  const dayChk=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" class="dchk" value="${d}" ${days.includes(d)?'checked':''}><span>${DOW[d].slice(0,2)}</span></label>`).join('');
+  openModal(`<h2>${edit?'Edit task':'New task'}</h2>
+  <label class="f" for="f-title">Title *</label><input id="f-title" class="in" maxlength="120" value="${esc(v.title)}" autocomplete="off">
+  <label class="f" for="f-desc">Description</label><textarea id="f-desc" class="in" maxlength="500">${esc(v.description)}</textarea>
+  <label class="f" for="f-cat">Category</label><select id="f-cat" class="in">${cats.map(c=>`<option value="${c.id}" ${c.id===v.categoryId?'selected':''}>${esc(c.icon)} ${esc(c.name)}</option>`).join('')}</select>
+  <label class="f" for="f-type">Task type</label><select id="f-type" class="in" data-i="formType"><option value="ONE_TIME" ${!isRecurring(v)?'selected':''}>One-time task</option><option value="RECURRING" ${isRecurring(v)?'selected':''}>Recurring habit</option></select>
+  <div id="f-recur" ${isRecurring(v)?'':'hidden'}><label class="f" for="f-repeat">Repeat</label>
+    <select id="f-repeat" class="in" data-i="formRepeat">${[['DAILY','Every day'],['WEEKDAYS','Weekdays'],['WEEKENDS','Weekends'],['DAYS','Specific days of the week'],['WEEKLY','Every week (same weekday as start)']].map(([k,l])=>`<option value="${k}" ${rule===k?'selected':''}>${l}</option>`).join('')}</select>
+    <div id="f-days" class="days" ${rule==='DAYS'?'':'hidden'}>${dayChk}</div></div>
+  <label class="f" for="f-start">Start date</label><input id="f-start" class="in" type="date" value="${esc(v.startDate)}">
+  <label class="f" for="f-due" id="f-due-l">${isRecurring(v)?'End date (optional)':'Due date (optional)'}</label><input id="f-due" class="in" type="date" value="${esc(v.dueDate)}">
+  <label class="f" for="f-rem">Reminder time (optional)</label><div class="row" style="gap:8px"><input id="f-rem" class="in sp" type="time" value="${esc(v.reminderTime)}"><button class="btn ghost" data-a="clearReminder" type="button">Clear</button></div>
+  <label class="f" for="f-rtype">Reminder type</label><select id="f-rtype" class="in" data-i="formRType">
+    <option value="NONE" ${rType==='NONE'?'selected':''}>None</option>
+    <option value="NOTIFICATION" ${rType==='NOTIFICATION'?'selected':''}>Notification</option>
+    <option value="ALARM" ${rType==='ALARM'?'selected':''}>Alarm (full-screen)</option></select>
+  <div id="f-notif-sound" ${rType==='NOTIFICATION'?'':'hidden'}><label class="f" for="f-nsound">Notification sound</label>
+    <div class="row" style="gap:8px"><select id="f-nsound" class="in sp">${soundOptions(v.notificationSound,defNotifName)}</select><button type="button" class="btn ghost" data-a="previewSelected" data-for="f-nsound">Preview</button></div></div>
+  <div id="f-alarm-sound" ${rType==='ALARM'?'':'hidden'}><label class="f" for="f-asound">Alarm sound</label>
+    <div class="row" style="gap:8px"><select id="f-asound" class="in sp">${soundOptions(v.alarmSound,defAlarmName)}</select><button type="button" class="btn ghost" data-a="previewSelected" data-for="f-asound">Preview</button></div></div>
+  <label class="f row" style="gap:10px;color:var(--text);font-size:15px"><input id="f-fav" type="checkbox" ${v.isFavorite?'checked':''} style="width:20px;height:20px"> Favorite</label>
+  <div id="f-err" class="err" role="alert"></div>
+  <div class="acts"><button class="btn ghost" data-a="closeModal">Cancel</button><button class="btn" data-a="saveTask" data-id="${edit?t.id:''}">Save Task</button></div>`);
+  setTimeout(()=>{const e=$('#f-title');if(e&&!edit)e.focus()},50);
+}
+function saveTask(id){
+  if(busy)return;
+  const val=i=>$('#'+i).value,err=m=>{$('#f-err').textContent=m};
+  const title=val('f-title').trim(),type=val('f-type'),start=val('f-start'),due=val('f-due'),rem=val('f-rem'),rtype=val('f-rtype');
+  let rule='NONE';
+  if(!title)return err('Please enter a title.');
+  if(!validDate(start))return err('Please choose a valid start date.');
+  if(due&&!validDate(due))return err('The due date is not valid.');
+  if(due&&due<start)return err('The due date cannot be before the start date.');
+  if(rem&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(rem))return err('The reminder time is not valid.');
+  if(rtype!=='NONE'&&!rem)return err('Choose a reminder time for this reminder type.');
+  if(type==='RECURRING'){
+    rule=val('f-repeat');
+    if(rule==='DAYS'){
+      const ds=[...document.querySelectorAll('.dchk:checked')].map(c=>Number(c.value)).sort();
+      if(!ds.length)return err('Pick at least one day of the week.');
+      rule='DAYS:'+ds.join(',');
+    }
+  }
+  busy=true;
+  try{
+    const data={categoryId:Number(val('f-cat')),title,description:val('f-desc').trim(),taskType:type,repeatRule:rule,
+      reminderEnabled:rtype!=='NONE',reminderTime:rem,reminderType:rtype,
+      alarmSound:validSound(val('f-asound')),notificationSound:validSound(val('f-nsound')),
+      startDate:start,dueDate:due,isFavorite:$('#f-fav').checked};
+    const old=id?taskOf(Number(id)):null;
+    if(old){
+      const d=today();
+      const ruleChanged=isRecurring(old)&&(old.repeatRule!==rule||old.taskType!==type)&&old.startDate<d;
+      if(ruleChanged){
+        // Keep history untouched: end the old definition yesterday and start a new one today.
+        old.dueDate=addDays(d,-1);
+        db.tasks.push(Object.assign({id:nid('tasks'),status:'TODO',isArchived:false,createdAt:new Date().toISOString()},data,{startDate:start<d?d:start}));
+        toast('Schedule changed. Past check-ins are kept.');
+      }else{Object.assign(old,data);toast('Task updated');}
+    }else{
+      db.tasks.push(Object.assign({id:nid('tasks'),status:'TODO',isArchived:false,createdAt:new Date().toISOString()},data));
+      toast('Task added');
+    }
+    save();closeModal();render();
+  }finally{busy=false}
+}
+
+/* ============================== categories ============================== */
+const PALETTE=['#258B55','#6499D4','#9671C8','#E8BD57','#D9694B','#3FA7A0','#C75B8E','#7C8580'];
+const EMOJI=['🏠','💼','🕌','📚','💪','🛒','🧘','🎯','💡','❤️','🍎','✈️'];
+function catManager(){
+  openModal(`<h2>Categories</h2>${db.categories.map(c=>`<div class="menuitem"><span class="cico" style="background:${c.color}22">${esc(c.icon)}</span><span class="sp"><b>${esc(c.name)}</b><br><span class="muted">${db.tasks.filter(t=>t.categoryId===c.id&&!t.isArchived).length} tasks</span></span>
+    <button class="ibtn" data-a="catEdit" data-id="${c.id}" aria-label="Edit ${esc(c.name)}">${svg('edit',20)}</button>
+    <button class="ibtn" style="color:var(--danger)" data-a="catDelete" data-id="${c.id}" aria-label="Delete ${esc(c.name)}">${svg('del',20)}</button></div>`).join('')}
+  <div class="acts"><button class="btn ghost" data-a="closeModal">Close</button><button class="btn" data-a="catEdit" data-id="">New category</button></div>`);
+}
+function catForm(id){
+  const c=id?catOf(Number(id)):{name:'',color:PALETTE[0],icon:EMOJI[0]};
+  openModal(`<h2>${id?'Edit category':'New category'}</h2>
+  <label class="f" for="c-name">Name</label><input id="c-name" class="in" maxlength="40" value="${esc(c.name)}" autocomplete="off">
+  <label class="f">Color</label><div class="sw-pick" id="c-colors">${PALETTE.map(p=>`<button type="button" data-a="pickColor" data-v="${p}" class="${p===c.color?'on':''}" style="background:${p}" aria-label="Color ${p}"></button>`).join('')}</div>
+  <label class="f">Icon</label><div class="sw-pick ico" id="c-icons">${EMOJI.map(e=>`<button type="button" data-a="pickIcon" data-v="${e}" class="${e===c.icon?'on':''}" aria-label="Icon ${e}">${e}</button>`).join('')}</div>
+  <div id="c-err" class="err" role="alert"></div>
+  <div class="acts"><button class="btn ghost" data-a="catManager">Back</button><button class="btn" data-a="catSave" data-id="${id||''}">Save</button></div>`);
+}
+function catSave(id){
+  const name=$('#c-name').value.trim();
+  if(!name)return $('#c-err').textContent='Please enter a name.';
+  if(db.categories.some(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.id)!==String(id)))return $('#c-err').textContent='A category with this name already exists.';
+  const color=$('#c-colors .on').dataset.v,icon=$('#c-icons .on').dataset.v;
+  if(id)Object.assign(catOf(Number(id)),{name,color,icon});
+  else db.categories.push({id:nid('categories'),name,color,icon,createdAt:new Date().toISOString()});
+  save();render();catManager();
+}
+function catDelete(id){
+  id=Number(id);const c=catOf(id),n=db.tasks.filter(t=>t.categoryId===id).length;
+  if(db.categories.length<2){toast('You need at least one category');return;}
+  if(!n){confirmBox('Delete category?',`"${c.name}" will be removed.`,'Delete',()=>{db.categories=db.categories.filter(x=>x.id!==id);save();closeModal();render();});return;}
+  const others=db.categories.filter(x=>x.id!==id);
+  openModal(`<h2>Delete "${esc(c.name)}"?</h2><p class="muted" style="font-size:15px">It has ${n} ${n===1?'task':'tasks'}. What should happen to them?</p>
+  <label class="f" for="c-move">Move tasks to</label><select id="c-move" class="in">${others.map(o=>`<option value="${o.id}">${esc(o.icon)} ${esc(o.name)}</option>`).join('')}</select>
+  <div class="acts" style="flex-direction:column;align-items:stretch"><button class="btn" data-a="catMoveDelete" data-id="${id}">Move tasks, then delete</button>
+  <button class="btn danger" data-a="catWipeDelete" data-id="${id}">Delete category and its tasks</button><button class="btn ghost" data-a="catManager">Cancel</button></div>`);
+}
+
+/* ============================== backup ============================== */
+function download(name,text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function settingsCSV(){
+  const rows=[['key','value']];
+  SETTINGS_KEYS.forEach(k=>rows.push([k,pref(k,SOUND_DEFAULTS[k])]));
+  rows.push(['customSounds',JSON.stringify(customSounds)]);
+  return rows.map(r=>r.map(csvQ).join(',')).join('\r\n');
+}
+function backupText(){return Object.keys(TABLES).map(n=>'##table,'+n+'\r\n'+toCSV(n)).join('\r\n')+'\r\n##settings\r\n'+settingsCSV()+'\r\n'}
+function importBackup(text){
+  const rows=parseCSV(text),parts={};let cur=null;
+  for(const r of rows){
+    if(r[0]==='##settings'){cur='settings';parts.settings=[];}
+    else if(r[0]==='##table'){cur=r[1];parts[cur]=[];}
+    else if(cur)parts[cur].push(r);
+  }
+  const next={};
+  for(const n of Object.keys(TABLES)){
+    if(!parts[n])throw new Error('Table "'+n+'" is missing');
+    next[n]=rowsToObjects(n,parts[n]);
+  }
+  if(!next.categories.length)throw new Error('No categories in file');
+  let settings=null;
+  if(parts.settings){
+    settings={};
+    const hasHeader=parts.settings[0]&&parts.settings[0][0]==='key'&&parts.settings[0][1]==='value';
+    parts.settings.slice(hasHeader?1:0).forEach(r=>{if(r[0])settings[r[0]]=r[1]});
+  }
+  return {db:next,settings};
+}
+function applySettings(s){
+  if(!s)return;
+  if(s.customSounds){
+    try{
+      const c=JSON.parse(s.customSounds);
+      if(c&&typeof c==='object'&&s.customSounds.length<4000000){
+        const clean={};
+        Object.keys(c).forEach(k=>{
+          const e=c[k];
+          if(e&&typeof e.data==='string'&&/^data:audio\//.test(e.data)&&e.data.length<1400000)
+            clean[k]={name:String(e.name||'Custom sound').slice(0,40),data:e.data,size:e.size||0,type:e.type||''};
+        });
+        customSounds=clean;
+        persistCustomSounds();
+      }
+    }catch(e){}
+  }
+  ['alarmSound','notifSound'].forEach(k=>{
+    if(s[k]!=null){const v=validSound(s[k]);if(v)setPref(k,v)}
+  });
+  if(['5','10','15'].includes(String(s.snooze)))setPref('snooze',String(s.snooze));
+  if(s.volume!=null&&isFinite(Number(s.volume)))
+    setPref('volume',String(Math.min(100,Math.max(0,Math.round(Number(s.volume))))));
+  if(s.vibrate!=null)setPref('vibrate',s.vibrate==='1'?'1':'0');
+}
+
+/* ============================== alarms and reminders (while the page is open) ============================== */
+function notified(){try{const o=JSON.parse(localStorage.getItem('dfp_notified')||'{}');return o.d===today()?o:{d:today(),k:[]}}catch(e){return{d:today(),k:[]}}}
+function firedAlarms(){
+  try{
+    const o=JSON.parse(localStorage.getItem('dfp_alarms')||'{}');
+    if(o.d===today()&&Array.isArray(o.k))return {d:o.d,k:o.k};
+  }catch(e){}
+  return {d:today(),k:[]};
+}
+function alarmHTML(st){
+  const time=fmtTime(st.time)||fmtTime(nowHM());
+  const defSnooze=String(pref('snooze',SOUND_DEFAULTS.snooze));
+  return `<div class="alarm-backdrop" data-a="alarmDismiss"></div>
+  <div class="alarm-card">
+    <div class="alarm-icon" aria-hidden="true">${svg('bell',34)}</div>
+    <div class="alarm-time">${esc(time)} · ${st.test?'Test alarm':'Alarm'}</div>
+    <h2 id="alarmTitle">${esc(st.title)}</h2>
+    <p id="alarmDesc" class="alarm-desc">${esc(st.desc||'Time to work on '+st.title+'.')}</p>
+    ${!audioUnlocked?'<div class="notice">Tap anywhere to enable the alarm sound.</div>':''}
+    <div class="alarm-actions"><button class="btn ghost" data-a="alarmDismiss">Dismiss</button><button class="btn tonal" data-a="alarmSnoozeDefault">Snooze ${defSnooze}m</button><button class="btn" data-a="alarmDone">Done</button></div>
+    <div class="alarm-snooze"><span class="muted">Snooze for</span>${[5,10,15].map(m=>`<button class="chip ${defSnooze===String(m)?'on':''}" data-a="alarmSnooze" data-v="${m}">${m} min</button>`).join('')}</div>
+    <div class="alarm-note">Alarms ring only while DailyFlow is open${pref('vibrate',SOUND_DEFAULTS.vibrate)==='1'&&navigator.vibrate?' · vibration on':''}.</div>
+  </div>`;
+}
+function presentAlarm(st){
+  if(alarmState){alarmQueue.push(st);return}
+  alarmState=st;
+  alarmPrevFocus=document.activeElement;
+  stopHandle(previewHandle);previewHandle=null;
+  const box=$('#alarm');
+  box.innerHTML=alarmHTML(st);
+  box.classList.add('show');
+  document.body.classList.add('alarm-open');
+  startAlarmSound(st.sound);
+  vibrateAlarm();
+  const done=box.querySelector('[data-a=alarmDone]');
+  if(done)setTimeout(()=>done.focus(),60);
+}
+function showAlarm(t,date){
+  if(!t)return;
+  presentAlarm({
+    taskId:t.id,date,time:t.reminderTime||nowHM(),title:t.title||'Reminder',
+    desc:t.description||'',sound:alarmSoundFor(t),test:false
+  });
+}
+function endAlarm(action){
+  const st=alarmState;
+  if(!st)return;
+  alarmState=null;
+  const prev=alarmPrevFocus;alarmPrevFocus=null;
+  stopAlarmSound();stopVibrate();
+  const box=$('#alarm');
+  if(box){box.classList.remove('show');box.innerHTML=''}
+  document.body.classList.remove('alarm-open');
+  if(action==='done'&&!st.test&&st.taskId>0){
+    const t=taskOf(st.taskId);
+    if(t)setStatus(t,st.date,'DONE');
+    alarmQueue=alarmQueue.filter(s=>s.taskId!==st.taskId||s.date!==st.date);
+  }
+  if(action==='snooze'&&st.snoozeMin){
+    if(st.test){
+      snoozes.push({test:true,taskId:0,date:st.date,time:st.time,sound:st.sound,until:Date.now()+st.snoozeMin*60000});
+    }else{
+      const t=taskOf(st.taskId);
+      if(t&&statusOf(t,st.date)!=='DONE')snoozes.push({taskId:t.id,date:st.date,until:Date.now()+st.snoozeMin*60000});
+    }
+  }
+  render();
+  if(prev&&document.contains(prev))setTimeout(()=>{try{prev.focus()}catch(e){}},0);
+  if(alarmQueue.length){
+    const next=alarmQueue.shift();
+    setTimeout(()=>presentAlarm(next),400);
+  }
+}
+function cancelTaskAlarms(id){
+  id=Number(id);
+  snoozes=snoozes.filter(s=>s.taskId!==id);
+  alarmQueue=alarmQueue.filter(s=>s.taskId!==id);
+  if(alarmState&&alarmState.taskId===id)endAlarm('auto');
+}
+function checkReminders(){
+  const d=today(),now=nowHM(),nt=notified(),fa=firedAlarms();
+  const nowMin=Number(now.slice(0,2))*60+Number(now.slice(3));
+  let nChanged=false,aChanged=false;
+  const nowMs=Date.now();
+  snoozes=snoozes.filter(s=>{
+    if(s.until>nowMs)return true;
+    if(s.test){
+      presentAlarm({taskId:0,date:s.date,time:s.time,title:'Test alarm',desc:'This is how your alarm will look and sound. Tap Done, Dismiss or Snooze.',sound:s.sound,test:true});
+      return false;
+    }
+    const t=taskOf(s.taskId);
+    if(t&&scheduledOn(t,s.date)&&statusOf(t,s.date)!=='DONE')showAlarm(t,s.date);
+    return false;
+  });
+  if(alarmState){
+    const at=taskOf(alarmState.taskId);
+    if(!alarmState.test&&(!at||statusOf(at,alarmState.date)==='DONE'))endAlarm('auto');
+  }
+  const notifOn=pref('notif','0')==='1';
+  for(const t of activeTasks()){
+    if(!t.reminderEnabled||!t.reminderTime||!scheduledOn(t,d)||statusOf(t,d)==='DONE')continue;
+    const tm=Number(t.reminderTime.slice(0,2))*60+Number(t.reminderTime.slice(3));
+    if(nowMin<tm||nowMin-tm>15)continue;
+    if(t.reminderType==='ALARM'){
+      const key=t.id+'|'+d+'|'+t.reminderTime;
+      if(fa.k.includes(key))continue;
+      fa.k.push(key);aChanged=true;
+      showAlarm(t,d);
+    }else if(t.reminderType==='NOTIFICATION'){
+      if(!notifOn||nt.k.includes(t.id))continue;
+      nt.k.push(t.id);nChanged=true;
+      const body='Time to work on '+t.title+'.';
+      if('Notification' in window&&Notification.permission==='granted'){
+        try{new Notification('DailyFlow Reminder',{body})}catch(e){toast(body)}
+      }else toast(body);
+      playNotificationSound(t);
+    }
+  }
+  if(nChanged)setPref('notified',JSON.stringify(nt));
+  if(aChanged)try{localStorage.setItem('dfp_alarms',JSON.stringify(fa))}catch(e){}
+}
+
+/* ============================== theme ============================== */
+function applyTheme(){
+  const t=pref('theme','system'),r=document.documentElement;
+  if(t==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
+  const dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]').setAttribute('content',dark?'#151A18':'#258B55');
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+
+/* ============================== events ============================== */
+const A={
+  tab:d=>setTab(d.v),
+  add:()=>taskForm(null),
+  notes:()=>{ui.tab='notes';ui.noteDate=today();render();window.scrollTo(0,0);enter()},
+  toggle:d=>{
+    const t=taskOf(Number(d.id));if(!t)return;
+    if(d.d>today()){toast('This task is scheduled for later');return;}
+    setStatus(t,d.d,statusOf(t,d.d)==='DONE'?'TODO':'DONE');
+    if(alarmState&&alarmState.taskId===t.id&&statusOf(t,alarmState.date)==='DONE'){endAlarm('auto');return}
+    if(ui.tab==='tasks')renderTaskList();else render();
+  },
+  fav:d=>{const t=taskOf(Number(d.id));t.isFavorite=!t.isFavorite;save();renderTaskList()},
+  menu:d=>{
+    const t=taskOf(Number(d.id));if(!t)return;
+    const it=(a,ic,l,extra='')=>`<button class="menuitem" data-a="${a}" data-id="${t.id}" data-d="${d.d}" ${extra}><span style="color:var(--text2)">${svg(ic)}</span>${l}</button>`;
+    openModal(`<h2>${esc(t.title)}</h2>${it('setSt','done','Mark as done','data-v="DONE"')}${it('setSt','prog','Move to In Progress','data-v="IN_PROGRESS"')}${it('setSt','todo','Move to To Do','data-v="TODO"')}${it('edit','edit','Edit')}${it('archive','folder','Archive')}${it('del','del','Delete')}`);
+  },
+  setSt:d=>{
+    const t=taskOf(Number(d.id));
+    if(d.d>today()){toast('This task is scheduled for later');closeModal();return;}
+    setStatus(t,d.d,d.v);closeModal();
+    if(alarmState&&alarmState.taskId===t.id&&statusOf(t,alarmState.date)==='DONE'){endAlarm('auto');return}
+    render();
+  },
+  edit:d=>taskForm(taskOf(Number(d.id))),
+  archive:d=>{const t=taskOf(Number(d.id));t.isArchived=true;save();cancelTaskAlarms(t.id);closeModal();render();toast('Task archived')},
+  del:d=>{const t=taskOf(Number(d.id));confirmBox('Delete task?',`"${t.title}" and its check-in history will be removed.`,'Delete',()=>{
+    db.tasks=db.tasks.filter(x=>x!==t);db.completions=db.completions.filter(c=>c.taskId!==t.id);cancelTaskAlarms(t.id);save();closeModal();render();toast('Task deleted');})},
+  group:d=>{const id=Number(d.id);ui.collapsed.has(id)?ui.collapsed.delete(id):ui.collapsed.add(id);renderTaskList()},
+  filter:d=>{ui.filter=d.v;render()},
+  searchToggle:()=>{ui.searchOpen=!ui.searchOpen;if(!ui.searchOpen)ui.search='';render();if(ui.searchOpen){const q=$('#q');if(q)q.focus()}},
+  tasksMore:()=>openModal(`<h2>Options</h2><button class="menuitem" data-a="catManager"><span style="color:var(--text2)">${svg('folder')}</span>Manage categories</button>
+    <button class="menuitem" data-a="exportBackup"><span style="color:var(--text2)">${svg('down')}</span>Export backup (CSV)</button>`),
+  bell:async()=>{
+    if(!('Notification' in window))return toast('This browser does not support notifications');
+    if(Notification.permission==='granted'){setPref('notif','1');return toast('Reminders are on while DailyFlow is open')}
+    if(Notification.permission==='denied')return toast('Notifications are blocked in your browser settings');
+    const p=await Notification.requestPermission();
+    if(p==='granted'){setPref('notif','1');toast('Reminders enabled')}else toast('Notifications not allowed');
+  },
+  closeModal:()=>closeModal(),
+  confirmOk:()=>{const cb=confirmCb;confirmCb=null;if(cb)cb()},
+  clearReminder:()=>{$('#f-rem').value=''},
+  saveTask:d=>saveTask(d.id),
+  catManager:()=>catManager(),
+  catEdit:d=>catForm(d.id),
+  catSave:d=>catSave(d.id),
+  catDelete:d=>catDelete(d.id),
+  catMoveDelete:d=>{const id=Number(d.id),to=Number($('#c-move').value);db.tasks.forEach(t=>{if(t.categoryId===id)t.categoryId=to});db.categories=db.categories.filter(c=>c.id!==id);save();render();catManager()},
+  catWipeDelete:d=>{const id=Number(d.id),ids=new Set(db.tasks.filter(t=>t.categoryId===id).map(t=>t.id));
+    confirmBox('Delete tasks too?',`${ids.size} task(s) and their history will be permanently removed.`,'Delete everything',()=>{
+      ids.forEach(cancelTaskAlarms);
+      db.tasks=db.tasks.filter(t=>!ids.has(t.id));db.completions=db.completions.filter(c=>!ids.has(c.taskId));db.categories=db.categories.filter(c=>c.id!==id);save();render();catManager();})},
+  pickColor:(d,e)=>{document.querySelectorAll('#c-colors button').forEach(b=>b.classList.remove('on'));e.target.closest('button').classList.add('on')},
+  pickIcon:(d,e)=>{document.querySelectorAll('#c-icons button').forEach(b=>b.classList.remove('on'));e.target.closest('button').classList.add('on')},
+  month:d=>{const [y,m]=ui.month.split('-').map(Number),nd=new Date(y,m-1+Number(d.v),1);ui.month=nd.getFullYear()+'-'+pad(nd.getMonth()+1);ui.selDay=ui.month===today().slice(0,7)?today():null;render()},
+  pickDay:d=>{ui.selDay=d.d;render()},
+  noteNav:d=>{flushNote();ui.noteDate=addDays(ui.noteDate,Number(d.v));render()},
+  noteDelete:()=>{if(!noteOf(ui.noteDate)&&!pendingNote)return toast('There is no note to delete');
+    confirmBox('Delete note?',`The note for ${fmtLong(ui.noteDate)} will be removed.`,'Delete',()=>{pendingNote=null;db.notes=db.notes.filter(n=>n.date!==ui.noteDate);save();closeModal();render();toast('Note deleted');})},
+  theme:d=>{setPref('theme',d.v);applyTheme();render()},
+  testAlarm:()=>{unlockAudio();presentAlarm({taskId:0,date:today(),time:nowHM(),title:'Test alarm',desc:'This is how your alarm will look and sound. Tap Done, Dismiss or Snooze.',sound:pref('alarmSound',SOUND_DEFAULTS.alarmSound),test:true})},
+  alarmDone:()=>endAlarm('done'),
+  alarmDismiss:()=>endAlarm('dismiss'),
+  alarmSnooze:d=>{if(!alarmState)return;alarmState.snoozeMin=Number(d.v)||Number(pref('snooze',SOUND_DEFAULTS.snooze))||5;toast('Snoozed for '+alarmState.snoozeMin+' minutes');endAlarm('snooze')},
+  alarmSnoozeDefault:()=>{if(!alarmState)return;alarmState.snoozeMin=Number(pref('snooze',SOUND_DEFAULTS.snooze))||5;toast('Snoozed for '+alarmState.snoozeMin+' minutes');endAlarm('snooze')},
+  previewSound:d=>previewSound(d.id),
+  previewSelected:d=>{const el=document.getElementById(d.for);if(!el)return;const key=d.for==='f-nsound'?'notifSound':'alarmSound';previewSound(el.value||pref(key,SOUND_DEFAULTS[key]))},
+  uploadSound:()=>$('#soundFile').click(),
+  deleteSound:d=>{const id=d.id,key=id.slice(7);delete customSounds[key];persistCustomSounds();normalizeTasks();
+    if(pref('alarmSound',SOUND_DEFAULTS.alarmSound)===id)setPref('alarmSound',SOUND_DEFAULTS.alarmSound);
+    if(pref('notifSound',SOUND_DEFAULTS.notifSound)===id)setPref('notifSound',SOUND_DEFAULTS.notifSound);
+    if(alarmState&&alarmState.sound===id){alarmState.sound=pref('alarmSound',SOUND_DEFAULTS.alarmSound);startAlarmSound(alarmState.sound)}
+    save();render();toast('Sound removed')},
+  editName:()=>{openModal(`<h2>Edit profile</h2><label class="f" for="p-name">Display name</label><input id="p-name" class="in" maxlength="40" value="${esc(pref('name',''))}" autocomplete="off">
+    <div class="acts"><button class="btn ghost" data-a="closeModal">Cancel</button><button class="btn" data-a="saveName">Save</button></div>`);setTimeout(()=>{const e=$('#p-name');if(e)e.focus()},50)},
+  saveName:()=>{setPref('name',$('#p-name').value.trim());closeModal();render()},
+  exportBackup:()=>{closeModal();download('dailyflow-backup.csv',backupText());toast('Backup downloaded')},
+  exportSeparate:()=>{
+    const names=Object.keys(TABLES).concat('settings');
+    names.forEach((n,i)=>setTimeout(()=>download('dailyflow-'+n+'.csv',n==='settings'?settingsCSV():toCSV(n)),i*400));
+    toast('Downloading '+names.length+' CSV files')},
+  importBackup:()=>$('#importFile').click(),
+  clearData:()=>confirmBox('Clear all data?','All tasks, categories, check-ins, notes and alarm sounds on this device will be deleted. This cannot be undone. Export a backup first if unsure.','Clear everything',()=>{
+    Object.keys(TABLES).forEach(n=>localStorage.removeItem('df_'+n));
+    SETTINGS_KEYS.forEach(k=>localStorage.removeItem('dfp_'+k));
+    localStorage.removeItem(CUSTOM_KEY);localStorage.removeItem('dfp_alarms');localStorage.removeItem('dfp_notified');
+    customSounds={};snoozes=[];alarmQueue=[];
+    if(alarmState)endAlarm('dismiss');else{stopAlarmSound();stopVibrate()}
+    db={categories:[],tasks:[],completions:[],notes:[]};seed();reindex();closeModal();ui.tab='home';render();toast('All data cleared');})
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');
+  if(!el)return;
+  const fn=A[el.dataset.a];
+  if(fn){e.preventDefault();fn(el.dataset,e)}
+});
+document.addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.i;
+  if(k==='search'){ui.search=e.target.value;renderTaskList()}
+  else if(k==='note')onNoteInput(e.target.value);
+  else if(k==='volume'){
+    setPref('volume',e.target.value);
+    const o=$('#volVal');if(o)o.textContent=e.target.value+'%';
+  }
+});
+document.addEventListener('change',e=>{
+  const k=e.target.dataset&&e.target.dataset.i;
+  if(k==='formType'){
+    const rec=e.target.value==='RECURRING';
+    $('#f-recur').hidden=!rec;$('#f-due-l').textContent=rec?'End date (optional)':'Due date (optional)';
+  }else if(k==='formRepeat')$('#f-days').hidden=e.target.value!=='DAYS';
+  else if(k==='formRType'){
+    const t=e.target.value;
+    $('#f-notif-sound').hidden=t!=='NOTIFICATION';
+    $('#f-alarm-sound').hidden=t!=='ALARM';
+  }
+  else if(k==='defReminder')setPref('defReminder',e.target.value);
+  else if(k==='alarmSound'){const v=validSound(e.target.value)||SOUND_DEFAULTS.alarmSound;setPref('alarmSound',v);previewSound(v)}
+  else if(k==='notifSound'){const v=validSound(e.target.value)||SOUND_DEFAULTS.notifSound;setPref('notifSound',v);previewSound(v)}
+  else if(k==='snooze'){const v=['5','10','15'].includes(e.target.value)?e.target.value:'5';setPref('snooze',v)}
+  else if(k==='vibrate'){setPref('vibrate',e.target.checked?'1':'0');if(e.target.checked)try{navigator.vibrate&&navigator.vibrate(120)}catch(err){}}
+  else if(k==='notif'){
+    const box=e.target;
+    if(!box.checked){setPref('notif','0');return}
+    if(!('Notification' in window)){setPref('notif','1');toast('Reminders will show inside the app');return}
+    const ask=Notification.permission==='default'?Notification.requestPermission():Promise.resolve(Notification.permission);
+    ask.then(p=>{
+      if(p==='granted'){setPref('notif','1');toast('Reminders enabled')}
+      else{setPref('notif','0');box.checked=false;toast('Notifications are blocked. Allow them in browser settings.')}
+    });
+  }
+});
+$('#importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let res;
+    try{res=importBackup(String(r.result))}catch(err){return toast('Import failed: '+err.message)}
+    const next=res.db,settings=res.settings;
+    confirmBox('Replace current data?',`The file has ${next.tasks.length} tasks and ${next.notes.length} notes. Your current data will be replaced.`,'Import',()=>{
+      db=next;applySettings(settings);normalizeTasks();save();closeModal();ui.tab='home';render();toast('Backup imported');},false);
+  };
+  r.readAsText(f);
+});
+$('#soundFile').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(!f)return;
+  if(f.size>1024*1024)return toast('Choose an audio file smaller than 1 MB');
+  if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|ogg)$/i.test(f.name))return toast('Use an mp3, wav or ogg file');
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  const mime=/^audio\//.test(f.type)?f.type:(ext==='mp3'?'audio/mpeg':ext==='ogg'?'audio/ogg':'audio/wav');
+  const r=new FileReader();
+  r.onload=()=>{
+    const key='c'+Date.now().toString(36)+Math.floor(Math.random()*1000).toString(36);
+    let data=String(r.result);
+    if(!data.startsWith('data:audio/'))data=data.replace(/^data:[^;]*/,'data:'+mime);
+    customSounds[key]={name:(f.name||'Custom sound').replace(/\.[a-z0-9]+$/i,'').slice(0,40)||'Custom sound',data,size:f.size,type:mime};
+    if(!persistCustomSounds()){delete customSounds[key];return}
+    normalizeTasks();save();render();toast('Sound added');
+  };
+  r.onerror=()=>toast('Could not read that file');
+  r.readAsDataURL(f);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(alarmState)endAlarm('dismiss');
+    else closeModal();
+  }
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    hiddenTimer=setTimeout(()=>{
+      stopAlarmSound();stopVibrate();
+      stopHandle(previewHandle);previewHandle=null;
+      if(alarmState)endAlarm('auto');
+    },30000);
+  }else{
+    if(hiddenTimer){clearTimeout(hiddenTimer);hiddenTimer=null}
+    render();checkReminders();
+  }
+});
+window.addEventListener('beforeunload',()=>{stopAlarmSound();stopVibrate()});
+
+/* ============================== start ============================== */
+loadCustomSounds();applyTheme();load();render();checkReminders();
+setInterval(checkReminders,5000);
+</script>
+</body>
+</html>

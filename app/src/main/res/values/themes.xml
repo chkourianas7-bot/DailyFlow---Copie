@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DailyFlow" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/df_primary</item>
+        <item name="colorPrimaryVariant">@color/df_primary_dark</item>
+        <item name="colorOnPrimary">@color/df_white</item>
+        <item name="colorSecondary">@color/df_primary</item>
+        <item name="colorSecondaryVariant">@color/df_primary_dark</item>
+        <item name="colorOnSecondary">@color/df_white</item>
+        <item name="colorError">@color/df_error</item>
+        <item name="colorOnError">@color/df_white</item>
+        <item name="android:colorBackground">@color/df_background</item>
+        <item name="colorSurface">@color/df_surface</item>
+        <item name="colorOnSurface">@color/df_text_primary</item>
+        <item name="colorOnBackground">@color/df_text_primary</item>
+        <item name="android:textColorPrimary">@color/df_text_primary</item>
+        <item name="android:textColorSecondary">@color/df_text_secondary</item>
+        <item name="android:textColorHint">@color/df_text_secondary</item>
+        <item name="colorControlHighlight">@color/df_ripple</item>
+        <item name="android:windowBackground">@color/df_background</item>
+        <item name="android:statusBarColor">@color/df_background</item>
+        <item name="android:navigationBarColor">@color/df_surface</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.DailyFlow.MaterialAlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.DailyFlow.MaterialAlertDialog</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.DailyFlow.BottomSheet</item>
+        <item name="textInputStyle">@style/Widget.DailyFlow.TextInputLayout</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.DailyFlow.Dialog</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.DailyFlow.Dialog</item>
+    </style>
+
+    <style name="ShapeAppearance.DailyFlow.Dialog" parent="ShapeAppearance.MaterialComponents.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <!-- Hosts the Do Later/Stop bottom sheets without drawing an activity surface. -->
+    <style name="Theme.DailyFlow.Transparent" parent="Theme.DailyFlow">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="ThemeOverlay.DailyFlow.MaterialAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorPrimary">@color/df_primary</item>
+        <item name="colorSurface">@color/df_surface</item>
+        <item name="colorOnSurface">@color/df_text_primary</item>
+        <item name="android:textColorPrimary">@color/df_text_primary</item>
+        <item name="android:textColorSecondary">@color/df_text_secondary</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.DailyFlow.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.DailyFlow.Button.Text</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.DailyFlow.Button.Text</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.DailyFlow.Button.Text</item>
+    </style>
+
+    <style name="ThemeOverlay.DailyFlow.BottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
+        <item name="colorPrimary">@color/df_primary</item>
+        <item name="colorSurface">@color/df_surface</item>
+        <item name="colorOnSurface">@color/df_text_primary</item>
+        <item name="android:navigationBarColor">@color/df_surface</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.DailyFlow.Sheet</item>
+    </style>
+
+    <style name="ShapeAppearance.DailyFlow.Sheet" parent="ShapeAppearance.MaterialComponents.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">24dp</item>
+        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+</resources>

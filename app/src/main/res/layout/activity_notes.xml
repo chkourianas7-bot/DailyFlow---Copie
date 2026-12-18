@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/df_background"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/notes_toolbar"
+        style="@style/Widget.DailyFlow.Toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/notes_title" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <ImageButton
+            android:id="@+id/btn_prev_day"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_prev_month"
+            android:padding="11dp"
+            android:src="@drawable/ic_chevron_left"
+            app:tint="@color/df_text_primary" />
+
+        <TextView
+            android:id="@+id/notes_date"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.DailyFlow.Title"
+            android:textSize="16sp" />
+
+        <ImageButton
+            android:id="@+id/btn_next_day"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_next_month"
+            android:padding="11dp"
+            android:src="@drawable/ic_chevron_right"
+            app:tint="@color/df_text_primary" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_today_note"
+        style="@style/Widget.DailyFlow.Button.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:minWidth="0dp"
+        android:text="@string/today_button" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.DailyFlow.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/df_screen_padding"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="@dimen/df_screen_padding"
+        android:layout_weight="1"
+        android:hint="@string/notes_hint"
+        app:boxBackgroundColor="@color/df_surface">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/note_input"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="top|start"
+            android:inputType="textCapSentences|textMultiLine"
+            android:paddingTop="14dp"
+            android:textColor="@color/df_text_primary"
+            android:textSize="15sp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/notes_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:paddingStart="@dimen/df_screen_padding"
+        android:paddingTop="6dp"
+        android:paddingEnd="@dimen/df_screen_padding"
+        android:textAppearance="@style/TextAppearance.DailyFlow.Caption"
+        android:textSize="11sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/df_screen_padding">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_delete_note"
+            style="@style/Widget.DailyFlow.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/delete_note"
+            android:textColor="@color/df_error"
+            app:strokeColor="@color/df_error" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_save_note"
+            style="@style/Widget.DailyFlow.Button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/save" />
+    </LinearLayout>
+</LinearLayout>

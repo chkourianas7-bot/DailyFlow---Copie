@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/df_background"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="28dp"
+    android:paddingTop="56dp"
+    android:paddingEnd="28dp"
+    android:paddingBottom="40dp">
+
+    <FrameLayout
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:background="@drawable/bg_icon_soft">
+
+        <ImageView
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_bell"
+            app:tint="@color/df_primary" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/alarm_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:textAppearance="@style/TextAppearance.DailyFlow.Display"
+        android:textSize="48sp" />
+
+    <TextView
+        android:id="@+id/alarm_task_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.DailyFlow.Headline"
+        android:textSize="22sp" />
+
+    <TextView
+        android:id="@+id/alarm_category"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.DailyFlow.Caption"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <Space
+        android:layout_width="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_alarm_done"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="@string/mark_done_action"
+        android:textSize="16sp"
+        app:cornerRadius="@dimen/df_radius_medium" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_alarm_snooze"
+        style="@style/Widget.DailyFlow.Button.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:minHeight="48dp"
+        android:textSize="16sp"
+        app:cornerRadius="@dimen/df_radius_medium" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_alarm_dismiss"
+        style="@style/Widget.DailyFlow.Button.Text"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp"
+        android:text="@string/dismiss_action"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/alarm_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:textAppearance="@style/TextAppearance.DailyFlow.Caption"
+        android:textSize="12sp" />
+</LinearLayout>
